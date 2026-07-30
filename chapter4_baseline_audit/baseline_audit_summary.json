@@ -1,0 +1,27 @@
+{
+  "target_directory": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2",
+  "final_metrics_json": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\final_metrics.json",
+  "selected_threshold": 0.5,
+  "prediction_summary": {
+    "prediction_csv": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\test_predictions.csv",
+    "label_column": "label",
+    "prediction_column": "prediction",
+    "score_column": "score",
+    "threshold": 0.5,
+    "valid_rows": 3287,
+    "invalid_rows": 0,
+    "tp": 1014,
+    "tn": 985,
+    "fp": 658,
+    "fn": 630,
+    "accuracy": 0.6081533313051415,
+    "precision": 0.6064593301435407,
+    "recall": 0.6167883211678832,
+    "specificity": 0.5995130858186245,
+    "f1": 0.6115802171290712,
+    "enriched_csv": "D:\\soyoung\\CAD_INTERFACE_PAIR\\chapter4_baseline_audit\\test_predictions_with_audit_case.csv"
+  },
+  "candidate_file_count": 8,
+  "candidate_files_json": "D:\\soyoung\\CAD_INTERFACE_PAIR\\chapter4_baseline_audit\\candidate_files.json",
+  "full_file_inventory": "D:\\soyoung\\CAD_INTERFACE_PAIR\\chapter4_baseline_audit\\full_file_inventory.txt"
+}

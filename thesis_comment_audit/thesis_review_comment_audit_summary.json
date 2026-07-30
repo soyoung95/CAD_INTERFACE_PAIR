@@ -1,0 +1,132 @@
+{
+  "candidate_pair_generation": [
+    {
+      "split": "train",
+      "path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\train_pairs.json",
+      "records": 23715,
+      "unique_pairs": 23715,
+      "positive": 13950,
+      "negative": 9765,
+      "assemblies": 2120,
+      "bodies": 18145,
+      "missing_assembly_rows": 0,
+      "missing_body_rows": 0,
+      "duplicate_pairs": 0,
+      "reversed_duplicates": 0,
+      "full_nC2_assemblies": 574,
+      "median_pair_coverage": 0.3333333333333333,
+      "mean_pair_coverage": 0.4970045740052812
+    },
+    {
+      "split": "validation",
+      "path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\validation_pairs.json",
+      "records": 3622,
+      "unique_pairs": 3622,
+      "positive": 1811,
+      "negative": 1811,
+      "assemblies": 265,
+      "bodies": 2331,
+      "missing_assembly_rows": 0,
+      "missing_body_rows": 0,
+      "duplicate_pairs": 0,
+      "reversed_duplicates": 0,
+      "full_nC2_assemblies": 65,
+      "median_pair_coverage": 0.3333333333333333,
+      "mean_pair_coverage": 0.49161785512978173
+    },
+    {
+      "split": "test",
+      "path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\test_pairs.json",
+      "records": 3296,
+      "unique_pairs": 3296,
+      "positive": 1648,
+      "negative": 1648,
+      "assemblies": 265,
+      "bodies": 2188,
+      "missing_assembly_rows": 0,
+      "missing_body_rows": 0,
+      "duplicate_pairs": 0,
+      "reversed_duplicates": 0,
+      "full_nC2_assemblies": 77,
+      "median_pair_coverage": 0.4,
+      "mean_pair_coverage": 0.5325747000338102
+    }
+  ],
+  "split_overlap": [
+    {
+      "split_pair": "train vs validation",
+      "assembly_overlap": 0,
+      "body_overlap": 0,
+      "pair_overlap": 0
+    },
+    {
+      "split_pair": "train vs test",
+      "assembly_overlap": 0,
+      "body_overlap": 0,
+      "pair_overlap": 0
+    },
+    {
+      "split_pair": "validation vs test",
+      "assembly_overlap": 0,
+      "body_overlap": 0,
+      "pair_overlap": 0
+    }
+  ],
+  "threshold": {
+    "best_validation_accuracy": 0.6430948419301165,
+    "best_accuracy_thresholds": [
+      0.499,
+      0.5
+    ],
+    "near_best_min": 0.494,
+    "near_best_max": 0.502,
+    "best_f1_threshold": 0.372,
+    "best_balanced_accuracy_threshold": 0.499
+  },
+  "balanced_sampling": {
+    "config_balanced_sampling": true,
+    "weighted_random_sampler_found": true,
+    "evidence_matches": 15,
+    "evidence_file": "D:\\soyoung\\CAD_INTERFACE_PAIR\\thesis_comment_audit\\balanced_sampling_source_evidence.txt"
+  },
+  "single_run": {
+    "matching_runs": 14,
+    "unique_seeds": [
+      "42"
+    ],
+    "single_run_only": false
+  },
+  "ablation": {
+    "found": {
+      "유형 특징 제거": [
+        "pure_uvnet_gatv2",
+        "pure_uvnet_gatv2_full_v1",
+        "pure_uvnet_gatv2_triplet_post_cross_v1",
+        "pure_uvnet_gatv2_triplet_pre_cross_v1"
+      ],
+      "전체 특징 결합": [
+        "uvnet_gatv2_feature_fusion_full_v1"
+      ],
+      "Edge 경로 제거": [
+        "uvnet_gatv2_no_edge_features_full_v1"
+      ],
+      "입력 순서 교환": [
+        "uvnet_gatv2_type_fusion_full_swap05_v1"
+      ],
+      "Balanced Sampling 제거": [
+        "uvnet_gatv2_type_fusion_no_balanced_v1"
+      ],
+      "Cross-Attention 제거": [
+        "uvnet_gatv2_type_fusion_no_cross_full_v1"
+      ],
+      "GATv2 제거": [
+        "uvnet_type_fusion_no_gatv2_full_v1"
+      ]
+    },
+    "missing": [
+      "UV CNN 제거",
+      "Pooling 비교"
+    ]
+  },
+  "document_consistency": "NOT RUN: use --document <txt/docx>"
+}

@@ -1,0 +1,781 @@
+THESIS REMAINING FACTS AUDIT
+Project root: D:\soyoung\cad_uvnet_pair
+Run directory: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2
+
+====================================================================================================
+1. SURFACE / CURVE VOCABULARY
+====================================================================================================
+File: D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\data\processed\uvnet_paper_brep_graphs_rawcoord_full\preprocess_summary.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalConeSurfaceType": 3,
+  "EllipticalCylinderSurfaceType": 4,
+  "NurbsSurfaceType": 5,
+  "PlaneSurfaceType": 6,
+  "SphereSurfaceType": 7,
+  "TorusSurfaceType": 8
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_full_vocab.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalConeSurfaceType": 3,
+  "EllipticalCylinderSurfaceType": 4,
+  "NurbsSurfaceType": 5,
+  "PlaneSurfaceType": 6,
+  "SphereSurfaceType": 7,
+  "TorusSurfaceType": 8
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_rawcoord_full_vocab.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalConeSurfaceType": 3,
+  "EllipticalCylinderSurfaceType": 4,
+  "NurbsSurfaceType": 5,
+  "PlaneSurfaceType": 6,
+  "SphereSurfaceType": 7,
+  "TorusSurfaceType": 8
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_rawcoord_smoke_vocab.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalCylinderSurfaceType": 3,
+  "NurbsSurfaceType": 4,
+  "PlaneSurfaceType": 5,
+  "SphereSurfaceType": 6,
+  "TorusSurfaceType": 7
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_test_vocab.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalCylinderSurfaceType": 3,
+  "NurbsSurfaceType": 4,
+  "PlaneSurfaceType": 5,
+  "SphereSurfaceType": 6,
+  "TorusSurfaceType": 7
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_full\preprocess_summary.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalConeSurfaceType": 3,
+  "EllipticalCylinderSurfaceType": 4,
+  "NurbsSurfaceType": 5,
+  "PlaneSurfaceType": 6,
+  "SphereSurfaceType": 7,
+  "TorusSurfaceType": 8
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_rawcoord_full\preprocess_summary.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalConeSurfaceType": 3,
+  "EllipticalCylinderSurfaceType": 4,
+  "NurbsSurfaceType": 5,
+  "PlaneSurfaceType": 6,
+  "SphereSurfaceType": 7,
+  "TorusSurfaceType": 8
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_rawcoord_smoke\preprocess_summary.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalCylinderSurfaceType": 3,
+  "NurbsSurfaceType": 4,
+  "PlaneSurfaceType": 5,
+  "SphereSurfaceType": 6,
+  "TorusSurfaceType": 7
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_test\preprocess_summary.json
+surface_type_to_id = {
+  "<UNK>": 0,
+  "ConeSurfaceType": 1,
+  "CylinderSurfaceType": 2,
+  "EllipticalCylinderSurfaceType": 3,
+  "NurbsSurfaceType": 4,
+  "PlaneSurfaceType": 5,
+  "SphereSurfaceType": 6,
+  "TorusSurfaceType": 7
+}
+curve_type_to_id = {
+  "<UNK>": 0,
+  "Arc3DCurveType": 1,
+  "Circle3DCurveType": 2,
+  "Ellipse3DCurveType": 3,
+  "EllipticalArc3DCurveType": 4,
+  "Line3DCurveType": 5,
+  "NurbsCurve3DCurveType": 6
+}
+
+====================================================================================================
+2. FINAL MODEL CLASSIFIER
+====================================================================================================
+Script: D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim * 2),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+====================================================================================================
+3. FINAL TRAINING ARGS / COMMAND
+====================================================================================================
+Parser defaults:
+  batch_size = 8
+  cross_heads = 4
+  dropout = 0.1
+  epochs = 30
+  hidden_dim = 128
+  lr = 0.0003
+  num_layers = 3
+  output_dir = [not specified]
+  patience = 8
+  threshold_metric = 'acc'
+  weight_decay = 0.0001
+
+Checkpoint: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\best_model.pt
+Checkpoint keys: ['args', 'epoch', 'model_state_dict', 'val_acc_05', 'val_auc']
+args = {'train_pairs': 'outputs\\pair_index_same_assembly_only\\train_pairs.json', 'val_pairs': 'outputs\\pair_index_same_assembly_only\\validation_pairs.json', 'test_pairs': 'outputs\\pair_index_same_assembly_only\\test_pairs.json', 'graph_manifest_csv': 'outputs\\uvnet_paper_brep_graphs_rawcoord_full_manifest.csv', 'output_dir': 'outputs\\uvnet_gatv2_type_fusion_full_v2', 'epochs': 30, 'batch_size': 8, 'hidden_dim': 128, 'num_layers': 3, 'gat_heads': 4, 'cross_heads': 4, 'dropout': 0.1, 'lr': 0.0003, 'weight_decay': 0.0001, 'max_faces': 512, 'max_edges': 10000, 'graph_cache_size': 128, 'num_workers': 0, 'patience': 8, 'threshold_metric': 'acc', 'balanced_sampling': True, 'swap_probability': 0.0, 'disable_amp': False, 'seed': 42}
+epoch = 19
+val_acc_05 = 0.6430948419301165
+val_auc = 0.6743831641843937
+
+Run metadata candidates:
+  D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\final_metrics.json
+    best_epoch = 19
+    train_metrics_threshold_05.threshold = 0.5
+    train_metrics_selected_threshold.threshold = 0.5
+    selected_threshold_from_validation = 0.5
+    threshold_selection_metric = acc
+    validation_metrics_threshold_05.threshold = 0.5
+    validation_metrics_selected_threshold.threshold = 0.5
+    test_metrics_threshold_05.threshold = 0.5
+    test_metrics_selected_threshold.threshold = 0.5
+    config.output_dir = outputs\uvnet_gatv2_type_fusion_full_v2
+    config.epochs = 30
+    config.batch_size = 8
+    config.hidden_dim = 128
+    config.num_layers = 3
+    config.cross_heads = 4
+    config.dropout = 0.1
+    config.lr = 0.0003
+    config.weight_decay = 0.0001
+    config.patience = 8
+    config.threshold_metric = acc
+
+Files referencing output directory 'uvnet_gatv2_type_fusion_full_v2':
+  D:\soyoung\cad_uvnet_pair\cad_pair_case_viewer_v1\app.py:29: default_run_dir = Path("outputs/uvnet_gatv2_type_fusion_full_v2")
+  D:\soyoung\cad_uvnet_pair\cad_pair_case_viewer_v1\README.md:42: - Prediction CSV: `outputs\uvnet_gatv2_type_fusion_full_v2\test_predictions.csv`
+  D:\soyoung\cad_uvnet_pair\cad_pair_case_viewer_v1\README.md:43: - Final metrics JSON: `outputs\uvnet_gatv2_type_fusion_full_v2\final_metrics.json`
+  D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\01_visualize_full_v2.bat:3: python existing_final_run_visualization_v1\visualize_existing_final_run.py --run_dir outputs\uvnet_gatv2_type_fusion_full_v2 --tensorboard_log_dir outputs\tensorboard_logs --run_name uvnet_gatv2_type_fusion_full_v2_visualization
+  D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\README.md:27: python existing_final_run_visualization_v1\visualize_existing_final_run.py --run_dir outputs\uvnet_gatv2_type_fusion_full_v2 --tensorboard_log_dir outputs\tensorboard_logs --run_name uvnet_gatv2_type_fusion_full_v2_visualization
+  D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\README.md:48: outputs\uvnet_gatv2_type_fusion_full_v2\paper_figures_from_existing_final\
+  D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\README.md:60: outputs\tensorboard_logs\uvnet_gatv2_type_fusion_full_v2_visualization
+  D:\soyoung\cad_uvnet_pair\existing_final_training_dashboard_v2\01_create_dashboard_full_v2.bat:3: python existing_final_training_dashboard_v2\create_training_dashboard.py --run_dir outputs\uvnet_gatv2_type_fusion_full_v2 --tensorboard_run_dir outputs\tensorboard_logs\uvnet_gatv2_type_fusion_full_v2_visualization --dpi 300
+  D:\soyoung\cad_uvnet_pair\existing_final_training_dashboard_v2\README.md:11: python existing_final_training_dashboard_v2\create_training_dashboard.py --run_dir outputs\uvnet_gatv2_type_fusion_full_v2 --tensorboard_run_dir outputs\tensorboard_logs\uvnet_gatv2_type_fusion_full_v2_visualization --dpi 300
+  D:\soyoung\cad_uvnet_pair\existing_final_training_dashboard_v2\README.md:17: outputs\uvnet_gatv2_type_fusion_full_v2\
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v2\01_run_top10_final.bat:4: start "" outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review\review_gallery.html
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v2\02_run_random10_final.bat:3: python final_prediction_case_review_solid_v2\review_final_prediction_cases_solid.py --mode random --per_case 10 --seed 42 --output_dir outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_random10 --offline
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v2\02_run_random10_final.bat:4: start "" outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_random10\review_gallery.html
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v2\README.md:6: outputs\uvnet_gatv2_type_fusion_full_v2
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v2\review_final_prediction_cases_solid.py:525: "outputs/uvnet_gatv2_type_fusion_full_v2/"
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v2\review_final_prediction_cases_solid.py:532: "outputs/uvnet_gatv2_type_fusion_full_v2/"
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v2\review_final_prediction_cases_solid.py:543: "outputs/uvnet_gatv2_type_fusion_full_v2/"
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v3\01_run_top10_final.bat:4: start "" outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review\review_gallery.html
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v3\02_run_random10_final.bat:3: python final_prediction_case_review_solid_v3\review_final_prediction_cases_solid.py --mode random --per_case 10 --seed 42 --output_dir outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_random10 --offline
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v3\02_run_random10_final.bat:4: start "" outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_random10\review_gallery.html
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v3\README.md:6: outputs\uvnet_gatv2_type_fusion_full_v2
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v3\review_final_prediction_cases_solid.py:609: "outputs/uvnet_gatv2_type_fusion_full_v2/"
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v3\review_final_prediction_cases_solid.py:616: "outputs/uvnet_gatv2_type_fusion_full_v2/"
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v3\review_final_prediction_cases_solid.py:627: "outputs/uvnet_gatv2_type_fusion_full_v2/"
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v4\01_run_top10_final.bat:4: start "" outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_v4\review_gallery.html
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v4\02_run_random10_final.bat:3: python final_prediction_case_review_solid_v4\review_final_prediction_cases_solid.py --mode random --per_case 10 --seed 42 --output_dir outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_v4_random10 --offline
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v4\02_run_random10_final.bat:4: start "" outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_v4_random10\review_gallery.html
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v4\README.md:6: outputs\uvnet_gatv2_type_fusion_full_v2
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v4\review_final_prediction_cases_solid.py:606: default="outputs/uvnet_gatv2_type_fusion_full_v2/test_predictions.csv",
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v4\review_final_prediction_cases_solid.py:610: default="outputs/uvnet_gatv2_type_fusion_full_v2/final_metrics.json",
+  D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v4\review_final_prediction_cases_solid.py:618: default="outputs/uvnet_gatv2_type_fusion_full_v2/final_prediction_case_review_v4",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:170: "outputs/uvnet_gatv2_type_fusion_full_v2/final_metrics.json",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:171: "outputs/uvnet_gatv2_type_fusion_full_v2/training_history.csv",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:172: "outputs/uvnet_gatv2_type_fusion_full_v2/validation_predictions.csv",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:173: "outputs/uvnet_gatv2_type_fusion_full_v2/test_predictions.csv",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:634: result_dir = project_root / "outputs/uvnet_gatv2_type_fusion_full_v2"
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:1068: source_rel="outputs/uvnet_gatv2_type_fusion_full_v2/best_model.pt",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\07_result_metadata\final_metrics.json:98: "output_dir": "outputs\\uvnet_gatv2_type_fusion_full_v2",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\CODE_AUDIT_REPORT.md:43: | NOT_CHECKED | 07_result_metadata | Final-model result metadata | outputs/uvnet_gatv2_type_fusion_full_v2/final_metrics.json | 07_result_metadata/final_metrics.json | - | - |
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\CODE_AUDIT_REPORT.md:44: | NOT_CHECKED | 07_result_metadata | Final-model result metadata | outputs/uvnet_gatv2_type_fusion_full_v2/training_history.csv | 07_result_metadata/training_history.csv | - | - |
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\CODE_AUDIT_REPORT.md:45: | NOT_CHECKED | 07_result_metadata | Final-model result metadata | outputs/uvnet_gatv2_type_fusion_full_v2/validation_predictions.csv | 07_result_metadata/validation_predictions.csv | - | - |
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\CODE_AUDIT_REPORT.md:46: | NOT_CHECKED | 07_result_metadata | Final-model result metadata | outputs/uvnet_gatv2_type_fusion_full_v2/test_predictions.csv | 07_result_metadata/test_predictions.csv | - | - |
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\CODE_AUDIT_REPORT.md:47: | NOT_CHECKED | 07_result_metadata | Final-model checkpoint | outputs/uvnet_gatv2_type_fusion_full_v2/best_model.pt | 07_result_metadata/best_model.pt | - | - |
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\file_manifest.json:304: "source_path": "outputs/uvnet_gatv2_type_fusion_full_v2/final_metrics.json",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\file_manifest.json:317: "source_path": "outputs/uvnet_gatv2_type_fusion_full_v2/training_history.csv",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\file_manifest.json:330: "source_path": "outputs/uvnet_gatv2_type_fusion_full_v2/validation_predictions.csv",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\file_manifest.json:343: "source_path": "outputs/uvnet_gatv2_type_fusion_full_v2/test_predictions.csv",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\file_manifest.json:356: "source_path": "outputs/uvnet_gatv2_type_fusion_full_v2/best_model.pt",
+  D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\99_reports\final_result_metadata_audit.json:2: "result_dir": "outputs/uvnet_gatv2_type_fusion_full_v2",
+  D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\results\reported_final_model\final_metrics.json:98: "output_dir": "outputs\\uvnet_gatv2_type_fusion_full_v2",
+
+====================================================================================================
+4. ACTUAL LOSS IMPLEMENTATION
+====================================================================================================
+[ASSIGN] line 648
+total_loss = 0.0
+--------------------------------------------------------------------------------
+[ASSIGN] line 666
+loss = F.binary_cross_entropy_with_logits(logits, labels)
+--------------------------------------------------------------------------------
+[CALL] line 666
+F.binary_cross_entropy_with_logits(logits, labels)
+--------------------------------------------------------------------------------
+[ASSIGN] line 669
+total_loss += float(loss.item()) * labels.numel()
+--------------------------------------------------------------------------------
+[ASSIGN] line 960
+loss = F.binary_cross_entropy_with_logits(logits, labels)
+--------------------------------------------------------------------------------
+[CALL] line 960
+F.binary_cross_entropy_with_logits(logits, labels)
+--------------------------------------------------------------------------------
+
+====================================================================================================
+5. CSV AND HIGH-RES FIGURE SOURCES
+====================================================================================================
+CSV: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review\review_gallery_index.csv
+     rows=40, columns=['review_rank', 'dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction', 'pred', 'case_type', 'view_mode', 'joint_type', 'interpretation', 'joint_set_json', 'body_one_obj', 'body_two_obj', 'interactive_html']
+CSV: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review\selected_prediction_cases.csv
+     rows=40, columns=['review_rank', 'dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction', 'pred', 'case_type']
+CSV: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_v4\review_gallery_index.csv
+     rows=40, columns=['review_rank', 'dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction', 'pred', 'case_type', 'joint_type', 'joint_set_json', 'body_one_obj', 'body_two_obj', 'model_panel_title', 'ground_truth_panel_title', 'interactive_html']
+CSV: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\final_prediction_case_review_v4\selected_prediction_cases.csv
+     rows=40, columns=['review_rank', 'dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction', 'pred', 'case_type']
+FIGURE: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\paper_figures_from_existing_final\full_test_score_sorted.png (size=242820 bytes, dimensions=4170x1765)
+FIGURE: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\paper_figures_from_existing_final\test_confusion_matrix.png (size=98555 bytes, dimensions=1748x1421)
+FIGURE: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\paper_figures_from_existing_final\test_score_distribution.png (size=78677 bytes, dimensions=2669x1466)
+FIGURE: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\paper_figures_from_existing_final\training_dashboard_2x2.png (size=382516 bytes, dimensions=4170x2660)
+FIGURE: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\paper_figures_from_existing_final\training_history.png (size=337494 bytes, dimensions=2970x2365)
+FIGURE: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\ppt_training_loss.png (size=205402 bytes, dimensions=2970x1615)
+FIGURE: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\ppt_training_metrics.png (size=181825 bytes, dimensions=2970x1615)
+CSV: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\test_predictions.csv
+     rows=3287, columns=['dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction']
+CSV: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\train_predictions.csv
+     rows=23545, columns=['dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction']
+CSV: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\training_history.csv
+     rows=27, columns=['epoch', 'train_loss', 'train_acc', 'val_loss', 'val_acc_05', 'val_f1_05', 'val_auc', 'epoch_elapsed_seconds']
+CSV: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\validation_predictions.csv
+     rows=3606, columns=['dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\assembly_relationship_presentation_v1\assembly_topk_summary.csv
+     rows=3, columns=['assembly_key', 'topk', 'tp', 'fp', 'topk_precision']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\curve_projection_summary.csv
+     rows=4, columns=['projection_status', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\file_graph_structure_summary.csv
+     rows=200, columns=['file', 'status', 'message', 'num_nodes', 'num_links', 'num_face_nodes', 'num_curve_nodes']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\link_type_summary.csv
+     rows=6, columns=['link_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\node_type_summary.csv
+     rows=3, columns=['node_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\dataset_diagnostics_mixed_pair_index_v1\pair_split_summary.csv
+     rows=3, columns=['split', 'rows', 'positive', 'negative', 'same_assembly_negative', 'duplicate_pair_keys', 'duplicate_pair_rows', 'same_body_pairs', 'missing_body_rows', 'assembly_count', 'body_count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\dataset_diagnostics_mixed_pair_index_v1\split_overlap_summary.csv
+     rows=3, columns=['comparison', 'pair_overlap', 'assembly_overlap', 'body_overlap']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\direct_joint_entity_raw_node_mapping_check\direct_joint_entity_raw_node_match_summary.csv
+     rows=14, columns=['summary_type', 'value', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\experiment_comparison_with_sameonly_summary.csv
+     rows=8, columns=['run', 'best_epoch', 'threshold', 'acc', 'precision', 'recall', 'specificity', 'f1', 'auc', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\final_main_experiment_comparison_summary.csv
+     rows=7, columns=['run', 'best_epoch', 'threshold', 'acc', 'precision', 'recall', 'specificity', 'f1', 'auc', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\flex_score_fusion_rank_point_local_gnn_v1\weight_search_summary.csv
+     rows=1771, columns=['score_rank_point', 'score_rank_local', 'score_ens_point_gnn', 'score_ens_local_gnn', 'val_rows', 'val_acc', 'val_balanced_acc', 'val_precision', 'val_recall', 'val_specificity', 'val_f1', 'val_auc', 'val_tp', 'val_tn', 'val_fp', 'val_fn', 'val_threshold']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\flex_score_fusion_rank_point_local_gnn_v1_step0025\weight_search_summary.csv
+     rows=12341, columns=['score_rank_point', 'score_rank_local', 'score_ens_point_gnn', 'score_ens_local_gnn', 'val_rows', 'val_acc', 'val_balanced_acc', 'val_precision', 'val_recall', 'val_specificity', 'val_f1', 'val_auc', 'val_tp', 'val_tn', 'val_fp', 'val_fn', 'val_threshold']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0\test_predictions_selected_threshold.csv
+     rows=3296, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0\validation_predictions_selected_threshold.csv
+     rows=3622, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\face_local_weightloss_weighted_bce_hp15_gpu3_w0\test_predictions_selected_threshold.csv
+     rows=3296, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\groundtruth_joint_pair_batch_30708_fn_all\batch_groundtruth_joint_check_summary.csv
+     rows=11, columns=['idx', 'joint_set_json', 'joint_type', 'joint_body_one', 'joint_body_two', 'score', 'label', 'pred', 'case_type', 'source', 'pair_key', 'case_output_dir', 'returncode', 'obj_exists', 'html_exists', 'summary_exists', 'obj_path', 'html_path', 'summary_path']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\groundtruth_joint_pair_batch_30708_tp24\batch_groundtruth_joint_check_summary.csv
+     rows=13, columns=['idx', 'joint_set_json', 'joint_type', 'joint_body_one', 'joint_body_two', 'score', 'label', 'pred', 'case_type', 'source', 'pair_key', 'case_output_dir', 'returncode', 'obj_exists', 'html_exists', 'summary_exists', 'obj_path', 'html_path', 'summary_path']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\prediction_case_review_top10\review_gallery_index.csv
+     rows=40, columns=['review_rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing', 'view_mode', 'joint_type', 'joint_set_json', 'body_one_obj', 'body_two_obj', 'combined_obj', 'interactive_html']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\prediction_case_review_top10\selected_case_summary.csv
+     rows=4, columns=['case_type', 'count', 'score_mean', 'score_min', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\prediction_case_review_top10\selected_prediction_cases.csv
+     rows=40, columns=['review_rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\random_assembly_score_split_v1_fnfocus\case_type_summary.csv
+     rows=4, columns=['case_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\random_assembly_score_split_v1_fnfocus\score_band_summary.csv
+     rows=4, columns=['score_band', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\random_assembly_score_split_v1_fnfocus\selected_assembly_all_pairs.csv
+     rows=24, columns=['rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing', 'score_band']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\rank_aware_tabular_local_robust_v1_include_samebase\rank_aware_tabular_summary.csv
+     rows=7, columns=['model', 'threshold', 'val_acc', 'val_auc', 'val_recall', 'val_specificity', 'test_acc', 'test_auc', 'test_precision', 'test_recall', 'test_specificity', 'test_f1', 'test_tp', 'test_tn', 'test_fp', 'test_fn', 'test_false_acc', 'test_false_precision', 'test_false_recall', 'test_false_specificity', 'test_false_f1', 'test_false_tp', 'test_false_tn', 'test_false_fp', 'test_false_fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100251\selected_results\outputs\rank_aware_tabular_point_v1_include_samebase\rank_aware_tabular_summary.csv
+     rows=7, columns=['model', 'threshold', 'val_acc', 'val_auc', 'val_recall', 'val_specificity', 'test_acc', 'test_auc', 'test_precision', 'test_recall', 'test_specificity', 'test_f1', 'test_tp', 'test_tn', 'test_fp', 'test_fn', 'test_false_acc', 'test_false_precision', 'test_false_recall', 'test_false_specificity', 'test_false_f1', 'test_false_tp', 'test_false_tn', 'test_false_fp', 'test_false_fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\assembly_relationship_presentation_v1\assembly_topk_summary.csv
+     rows=3, columns=['assembly_key', 'topk', 'tp', 'fp', 'topk_precision']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\curve_projection_summary.csv
+     rows=4, columns=['projection_status', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\file_graph_structure_summary.csv
+     rows=200, columns=['file', 'status', 'message', 'num_nodes', 'num_links', 'num_face_nodes', 'num_curve_nodes']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\link_type_summary.csv
+     rows=6, columns=['link_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\node_type_summary.csv
+     rows=3, columns=['node_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\dataset_diagnostics_mixed_pair_index_v1\pair_split_summary.csv
+     rows=3, columns=['split', 'rows', 'positive', 'negative', 'same_assembly_negative', 'duplicate_pair_keys', 'duplicate_pair_rows', 'same_body_pairs', 'missing_body_rows', 'assembly_count', 'body_count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\dataset_diagnostics_mixed_pair_index_v1\split_overlap_summary.csv
+     rows=3, columns=['comparison', 'pair_overlap', 'assembly_overlap', 'body_overlap']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\direct_joint_entity_raw_node_mapping_check\direct_joint_entity_raw_node_match_summary.csv
+     rows=14, columns=['summary_type', 'value', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\experiment_comparison_with_sameonly_summary.csv
+     rows=8, columns=['run', 'best_epoch', 'threshold', 'acc', 'precision', 'recall', 'specificity', 'f1', 'auc', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\final_main_experiment_comparison_summary.csv
+     rows=7, columns=['run', 'best_epoch', 'threshold', 'acc', 'precision', 'recall', 'specificity', 'f1', 'auc', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\flex_score_fusion_rank_point_local_gnn_v1\weight_search_summary.csv
+     rows=1771, columns=['score_rank_point', 'score_rank_local', 'score_ens_point_gnn', 'score_ens_local_gnn', 'val_rows', 'val_acc', 'val_balanced_acc', 'val_precision', 'val_recall', 'val_specificity', 'val_f1', 'val_auc', 'val_tp', 'val_tn', 'val_fp', 'val_fn', 'val_threshold']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\flex_score_fusion_rank_point_local_gnn_v1_step0025\weight_search_summary.csv
+     rows=12341, columns=['score_rank_point', 'score_rank_local', 'score_ens_point_gnn', 'score_ens_local_gnn', 'val_rows', 'val_acc', 'val_balanced_acc', 'val_precision', 'val_recall', 'val_specificity', 'val_f1', 'val_auc', 'val_tp', 'val_tn', 'val_fp', 'val_fn', 'val_threshold']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0\test_predictions_selected_threshold.csv
+     rows=3296, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0\validation_predictions_selected_threshold.csv
+     rows=3622, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\face_local_weightloss_weighted_bce_hp15_gpu3_w0\test_predictions_selected_threshold.csv
+     rows=3296, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\groundtruth_joint_pair_batch_30708_fn_all\batch_groundtruth_joint_check_summary.csv
+     rows=11, columns=['idx', 'joint_set_json', 'joint_type', 'joint_body_one', 'joint_body_two', 'score', 'label', 'pred', 'case_type', 'source', 'pair_key', 'case_output_dir', 'returncode', 'obj_exists', 'html_exists', 'summary_exists', 'obj_path', 'html_path', 'summary_path']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\groundtruth_joint_pair_batch_30708_tp24\batch_groundtruth_joint_check_summary.csv
+     rows=13, columns=['idx', 'joint_set_json', 'joint_type', 'joint_body_one', 'joint_body_two', 'score', 'label', 'pred', 'case_type', 'source', 'pair_key', 'case_output_dir', 'returncode', 'obj_exists', 'html_exists', 'summary_exists', 'obj_path', 'html_path', 'summary_path']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\prediction_case_review_top10\review_gallery_index.csv
+     rows=40, columns=['review_rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing', 'view_mode', 'joint_type', 'joint_set_json', 'body_one_obj', 'body_two_obj', 'combined_obj', 'interactive_html']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\prediction_case_review_top10\selected_case_summary.csv
+     rows=4, columns=['case_type', 'count', 'score_mean', 'score_min', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\prediction_case_review_top10\selected_prediction_cases.csv
+     rows=40, columns=['review_rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\random_assembly_score_split_v1_fnfocus\case_type_summary.csv
+     rows=4, columns=['case_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\random_assembly_score_split_v1_fnfocus\score_band_summary.csv
+     rows=4, columns=['score_band', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\random_assembly_score_split_v1_fnfocus\selected_assembly_all_pairs.csv
+     rows=24, columns=['rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing', 'score_band']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\rank_aware_tabular_local_robust_v1_include_samebase\rank_aware_tabular_summary.csv
+     rows=7, columns=['model', 'threshold', 'val_acc', 'val_auc', 'val_recall', 'val_specificity', 'test_acc', 'test_auc', 'test_precision', 'test_recall', 'test_specificity', 'test_f1', 'test_tp', 'test_tn', 'test_fp', 'test_fn', 'test_false_acc', 'test_false_precision', 'test_false_recall', 'test_false_specificity', 'test_false_f1', 'test_false_tp', 'test_false_tn', 'test_false_fp', 'test_false_fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100348\selected_results\outputs\rank_aware_tabular_point_v1_include_samebase\rank_aware_tabular_summary.csv
+     rows=7, columns=['model', 'threshold', 'val_acc', 'val_auc', 'val_recall', 'val_specificity', 'test_acc', 'test_auc', 'test_precision', 'test_recall', 'test_specificity', 'test_f1', 'test_tp', 'test_tn', 'test_fp', 'test_fn', 'test_false_acc', 'test_false_precision', 'test_false_recall', 'test_false_specificity', 'test_false_f1', 'test_false_tp', 'test_false_tn', 'test_false_fp', 'test_false_fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_edge_only_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_face_only_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\ablation_no_cross_h128_b4_ep30_lr5e4_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\assembly_relationship_presentation_v1\assembly_topk_summary.csv
+     rows=3, columns=['assembly_key', 'topk', 'tp', 'fp', 'topk_precision']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\curve_projection_summary.csv
+     rows=4, columns=['projection_status', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\file_graph_structure_summary.csv
+     rows=200, columns=['file', 'status', 'message', 'num_nodes', 'num_links', 'num_face_nodes', 'num_curve_nodes']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\link_type_summary.csv
+     rows=6, columns=['link_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\brep_graph_structure_check_j100\node_type_summary.csv
+     rows=3, columns=['node_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\dataset_diagnostics_mixed_pair_index_v1\pair_split_summary.csv
+     rows=3, columns=['split', 'rows', 'positive', 'negative', 'same_assembly_negative', 'duplicate_pair_keys', 'duplicate_pair_rows', 'same_body_pairs', 'missing_body_rows', 'assembly_count', 'body_count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\dataset_diagnostics_mixed_pair_index_v1\split_overlap_summary.csv
+     rows=3, columns=['comparison', 'pair_overlap', 'assembly_overlap', 'body_overlap']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\direct_joint_entity_raw_node_mapping_check\direct_joint_entity_raw_node_match_summary.csv
+     rows=14, columns=['summary_type', 'value', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\experiment_comparison_with_sameonly_summary.csv
+     rows=8, columns=['run', 'best_epoch', 'threshold', 'acc', 'precision', 'recall', 'specificity', 'f1', 'auc', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\test_threshold_05_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0_analysis\validation_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\final_main_experiment_comparison_summary.csv
+     rows=7, columns=['run', 'best_epoch', 'threshold', 'acc', 'precision', 'recall', 'specificity', 'f1', 'auc', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\flex_score_fusion_rank_point_local_gnn_v1\weight_search_summary.csv
+     rows=1771, columns=['score_rank_point', 'score_rank_local', 'score_ens_point_gnn', 'score_ens_local_gnn', 'val_rows', 'val_acc', 'val_balanced_acc', 'val_precision', 'val_recall', 'val_specificity', 'val_f1', 'val_auc', 'val_tp', 'val_tn', 'val_fp', 'val_fn', 'val_threshold']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\flex_score_fusion_rank_point_local_gnn_v1_step0025\weight_search_summary.csv
+     rows=12341, columns=['score_rank_point', 'score_rank_local', 'score_ens_point_gnn', 'score_ens_local_gnn', 'val_rows', 'val_acc', 'val_balanced_acc', 'val_precision', 'val_recall', 'val_specificity', 'val_f1', 'val_auc', 'val_tp', 'val_tn', 'val_fp', 'val_fn', 'val_threshold']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\prediction_metric_summary.csv
+     rows=3, columns=['prediction_file', 'path', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_label_score_summary.csv
+     rows=2, columns=['label', 'count', 'score_mean', 'score_std', 'score_min', 'score_p25', 'score_median', 'score_p75', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_score_bin_summary.csv
+     rows=20, columns=['score_bin_start', 'score_bin_end', 'count', 'positive_count', 'negative_count', 'positive_ratio', 'mean_score']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\auto_discovered_summaries\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1_analysis\test_selected_source_case_summary.csv
+     rows=2, columns=['source', 'num_rows', 'acc', 'precision', 'recall', 'specificity', 'f1', 'tp', 'tn', 'fp', 'fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0\test_predictions_selected_threshold.csv
+     rows=3296, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0\validation_predictions_selected_threshold.csv
+     rows=3622, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\face_local_weightloss_weighted_bce_hp15_gpu3_w0\test_predictions_selected_threshold.csv
+     rows=3296, columns=['index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\groundtruth_joint_pair_batch_30708_fn_all\batch_groundtruth_joint_check_summary.csv
+     rows=11, columns=['idx', 'joint_set_json', 'joint_type', 'joint_body_one', 'joint_body_two', 'score', 'label', 'pred', 'case_type', 'source', 'pair_key', 'case_output_dir', 'returncode', 'obj_exists', 'html_exists', 'summary_exists', 'obj_path', 'html_path', 'summary_path']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\groundtruth_joint_pair_batch_30708_tp24\batch_groundtruth_joint_check_summary.csv
+     rows=13, columns=['idx', 'joint_set_json', 'joint_type', 'joint_body_one', 'joint_body_two', 'score', 'label', 'pred', 'case_type', 'source', 'pair_key', 'case_output_dir', 'returncode', 'obj_exists', 'html_exists', 'summary_exists', 'obj_path', 'html_path', 'summary_path']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\prediction_case_review_top10\review_gallery_index.csv
+     rows=40, columns=['review_rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing', 'view_mode', 'joint_type', 'joint_set_json', 'body_one_obj', 'body_two_obj', 'combined_obj', 'interactive_html']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\prediction_case_review_top10\selected_case_summary.csv
+     rows=4, columns=['case_type', 'count', 'score_mean', 'score_min', 'score_max']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\prediction_case_review_top10\selected_prediction_cases.csv
+     rows=40, columns=['review_rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\random_assembly_score_split_v1_fnfocus\case_type_summary.csv
+     rows=4, columns=['case_type', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\random_assembly_score_split_v1_fnfocus\score_band_summary.csv
+     rows=4, columns=['score_band', 'count']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\random_assembly_score_split_v1_fnfocus\selected_assembly_all_pairs.csv
+     rows=24, columns=['rank', 'index', 'label', 'score', 'pred', 'threshold', 'case_type', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'source', 'geometry_missing', 'score_band']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\rank_aware_tabular_local_robust_v1_include_samebase\rank_aware_tabular_summary.csv
+     rows=7, columns=['model', 'threshold', 'val_acc', 'val_auc', 'val_recall', 'val_specificity', 'test_acc', 'test_auc', 'test_precision', 'test_recall', 'test_specificity', 'test_f1', 'test_tp', 'test_tn', 'test_fp', 'test_fn', 'test_false_acc', 'test_false_precision', 'test_false_recall', 'test_false_specificity', 'test_false_f1', 'test_false_tp', 'test_false_tn', 'test_false_fp', 'test_false_fn']
+CSV: D:\soyoung\cad_uvnet_pair\professor_review_exports\CAD_UVNET_PAIR_professor_review_20260603_100536\selected_results\outputs\rank_aware_tabular_point_v1_include_samebase\rank_aware_tabular_summary.csv
+     rows=7, columns=['model', 'threshold', 'val_acc', 'val_auc', 'val_recall', 'val_specificity', 'test_acc', 'test_auc', 'test_precision', 'test_recall', 'test_specificity', 'test_f1', 'test_tp', 'test_tn', 'test_fp', 'test_fn', 'test_false_acc', 'test_false_precision', 'test_false_recall', 'test_false_specificity', 'test_false_f1', 'test_false_tp', 'test_false_tn', 'test_false_fp', 'test_false_fn']
+
+====================================================================================================
+6. FINAL STATUS CHECKLIST
+====================================================================================================
+Confirm the following from the sections above:
+[ ] Exact surface_type_to_id mapping
+[ ] Exact curve_type_to_id mapping
+[ ] Classifier activation functions
+[ ] Classifier dropout positions and probabilities
+[ ] Actual final run --epochs and all CLI overrides
+[ ] Actual loss contains BCE only
+[ ] No Triplet / Contrastive / Focal term contributes to total loss
+[ ] Original CSVs exist for every table and chart
+[ ] High-resolution PNG/PDF/SVG files exist for thesis figures

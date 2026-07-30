@@ -1,0 +1,11 @@
+﻿category,experiment,experiment_dir,accuracy,precision,recall,f1,auc
+유형 특징 제거,pure_uvnet_gatv2,D:\soyoung\CAD_INTERFACE_PAIR\pretrained\pure_uvnet_gatv2,0.6041983571645878,0.5900262467191602,0.683698296836983,0.6334178641870949,0.6337175853321545
+유형 특징 제거,pure_uvnet_gatv2_full_v1,D:\soyoung\cad_uvnet_pair\outputs\pure_uvnet_gatv2_full_v1,0.6041983571645878,0.5900262467191602,0.683698296836983,0.6334178641870949,0.6337175853321545
+유형 특징 제거,pure_uvnet_gatv2_triplet_post_cross_v1,D:\soyoung\cad_uvnet_pair\outputs\pure_uvnet_gatv2_triplet_post_cross_v1,0.5902038332826285,0.576036866359447,0.6843065693430657,0.6255212677231027,0.6255229366493256
+유형 특징 제거,pure_uvnet_gatv2_triplet_pre_cross_v1,D:\soyoung\cad_uvnet_pair\outputs\pure_uvnet_gatv2_triplet_pre_cross_v1,0.6023729844843322,0.5815980629539952,0.7305352798053528,0.6476139121056889,0.6409868675335753
+전체 특징 결합,uvnet_gatv2_feature_fusion_full_v1,D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_feature_fusion_full_v1,0.5847277152418618,0.5801263641585296,0.6143552311435523,0.5967503692762186,0.6118662378030811
+Edge 경로 제거,uvnet_gatv2_no_edge_features_full_v1,D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_no_edge_features_full_v1,0.6014602981442044,0.5835,0.7098540145985401,0.6405049396267838,0.6401660883820322
+입력 순서 교환,uvnet_gatv2_type_fusion_full_swap05_v1,D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_swap05_v1,0.5819896562214786,0.5604297224709042,0.7615571776155717,0.6456936565239814,0.6055774849579355
+Balanced Sampling 제거,uvnet_gatv2_type_fusion_no_balanced_v1,D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_no_balanced_v1,0.5938545786431396,0.5763717251606525,0.7092457420924574,0.6359421870739024,0.6385970933237373
+Cross-Attention 제거,uvnet_gatv2_type_fusion_no_cross_full_v1,D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_no_cross_full_v1,0.5898996045025859,0.5743718592964824,0.6952554744525548,0.6290588882773802,0.6161317348687123
+GATv2 제거,uvnet_type_fusion_no_gatv2_full_v1,D:\soyoung\cad_uvnet_pair\outputs\uvnet_type_fusion_no_gatv2_full_v1,0.6051110435047156,0.5964325529542921,0.6508515815085159,0.6224549156486329,0.6506027932406597

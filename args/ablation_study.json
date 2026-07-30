@@ -1,0 +1,16 @@
+{
+  "output_root": "outputs/cad_interface_pair_ablation_v1",
+  "face_cnn_dim": 128,
+  "edge_cnn_dim": 128,
+  "min_threshold": 0.05,
+  "max_threshold": 0.95,
+  "threshold_step": 0.005,
+  "num_workers": 0,
+  "cache_size": 2048,
+  "strict_uvnet_inputs": true,
+  "save_every_epoch": true,
+  "use_amp": true,
+  "enforce_full_reference": true,
+  "reference_test_accuracy": 0.6748,
+  "reference_tolerance": 0.015
+}

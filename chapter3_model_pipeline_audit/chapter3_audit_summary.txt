@@ -1,0 +1,41 @@
+CHAPTER 3 MODEL PIPELINE AUDIT SUMMARY
+==============================================================================================================
+
+TOP SOURCE CANDIDATES
+--------------------------------------------------------------------------------------------------------------
+[01] score= 54 | lines= 1436 | D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v5_pair_aux_fusion.py
+[02] score= 54 | lines= 1436 | D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v6_pair_aux_fusion_bce_rank.py
+[03] score= 49 | lines= 1126 | D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py
+[04] score= 49 | lines= 1126 | D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+[05] score= 49 | lines= 1126 | D:\soyoung\cad_uvnet_pair\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+[06] score= 48 | lines= 1074 | D:\soyoung\CAD_INTERFACE_PAIR\pretrained\pure_uvnet_gatv2\train_pure_uvnet_gatv2_full.py
+[07] score= 48 | lines= 1104 | D:\soyoung\cad_uvnet_pair\gnn\train_pure_uvnet_gatv2_full.py
+[08] score= 48 | lines= 1251 | D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v2.py
+[09] score= 48 | lines= 1276 | D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3.py
+[10] score= 48 | lines= 1276 | D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3_backup_before_sameasm_rank.py
+[11] score= 48 | lines= 1331 | D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v4_sameasm_rank.py
+[12] score= 48 | lines= 1436 | D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v7_same_assembly_negative_only.py
+[13] score= 47 | lines= 1151 | D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_gatv2_type_fusion_full.py
+[14] score= 47 | lines= 1232 | D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48.py
+[15] score= 47 | lines= 1193 | D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48_before_early_stopping.py
+[16] score= 47 | lines=  759 | D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48_before_patch.py
+[17] score= 47 | lines= 1131 | D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48_before_runtime_patch.py
+[18] score= 47 | lines=  759 | D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_professor_baseline.py
+[19] score= 47 | lines= 1161 | D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py
+[20] score= 47 | lines= 1161 | D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_full.py
+
+EVIDENCE COUNTS
+--------------------------------------------------------------------------------------------------------------
+1_face_uv_grid_shape: 1964 matches
+2_edge_curve_sample_count: 932 matches
+3_cnn_output_dimensions: 2209 matches
+4_x48_edge_attr41_usage: 1384 matches
+5_type_fusion_features: 680 matches
+6_processing_order: 2071 matches
+7_pair_fusion_formula: 1260 matches
+8_loss_function: 604 matches
+
+OUTPUT FILES
+--------------------------------------------------------------------------------------------------------------
+checkpoint_parameter_shapes: D:\soyoung\CAD_INTERFACE_PAIR\chapter3_model_pipeline_audit\checkpoint_parameter_shapes.txt
+graph_sample_shapes: D:\soyoung\CAD_INTERFACE_PAIR\chapter3_model_pipeline_audit\graph_sample_shapes.txt

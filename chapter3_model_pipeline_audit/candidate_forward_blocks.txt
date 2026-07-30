@@ -1,0 +1,4464 @@
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v5_pair_aux_fusion.py
+CLASS: FaceGridCNN
+LINES: 397-422
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=face_uv_grid.device)
+
+        # [N, H, W, C] -> [N, C, H, W]
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v5_pair_aux_fusion.py
+CLASS: EdgeGridCNN
+LINES: 425-450
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=edge_u_grid.device)
+
+        # [E, L, C] -> [E, C, L]
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v5_pair_aux_fusion.py
+CLASS: UVNetGATv2Encoder
+LINES: 453-517
+==============================================================================================================
+class UVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ):
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by gat_heads. Got {hidden_dim}, {gat_heads}")
+
+        self.face_cnn = FaceGridCNN(face_grid_channels, face_cnn_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(edge_grid_channels, edge_cnn_dim, dropout)
+
+        self.node_input_dim = node_base_dim + face_cnn_dim
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.node_proj = nn.Sequential(
+            nn.Linear(self.node_input_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            conv = GATv2Conv(
+                in_channels=hidden_dim,
+                out_channels=hidden_dim // gat_heads,
+                heads=gat_heads,
+                concat=True,
+                dropout=dropout,
+                edge_dim=self.edge_input_dim,
+                add_self_loops=False,
+            )
+            self.layers.append(conv)
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        face_feat = self.face_cnn(data.face_uv_grid)
+        edge_feat = self.edge_cnn(data.edge_u_grid)
+
+        x = torch.cat([data.x.float(), face_feat], dim=-1)
+        edge_attr = torch.cat([data.edge_attr.float(), edge_feat], dim=-1)
+
+        h = self.node_proj(x)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr=edge_attr)
+            h = F.elu(h)
+            h = self.dropout(h)
+            h = norm(h + residual)
+
+        z = global_mean_pool(h, data.batch)
+        return h, z
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v5_pair_aux_fusion.py
+CLASS: BidirectionalCrossAttention
+LINES: 520-573
+==============================================================================================================
+class BidirectionalCrossAttention(nn.Module):
+    def __init__(self, hidden_dim: int, cross_heads: int, dropout: float):
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by cross_heads. Got {hidden_dim}, {cross_heads}")
+
+        self.attn = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.norm_a = nn.LayerNorm(hidden_dim)
+        self.norm_b = nn.LayerNorm(hidden_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim),
+        )
+        self.norm_ffn_a = nn.LayerNorm(hidden_dim)
+        self.norm_ffn_b = nn.LayerNorm(hidden_dim)
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        out_a = torch.empty_like(h_a)
+        out_b = torch.empty_like(h_b)
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+
+            ha = h_a[idx_a].unsqueeze(0)
+            hb = h_b[idx_b].unsqueeze(0)
+
+            ca, _ = self.attn(query=ha, key=hb, value=hb, need_weights=False)
+            cb, _ = self.attn(query=hb, key=ha, value=ha, need_weights=False)
+
+            ha = self.norm_a(ha + ca)
+            hb = self.norm_b(hb + cb)
+
+            ha = self.norm_ffn_a(ha + self.ffn(ha))
+            hb = self.norm_ffn_b(hb + self.ffn(hb))
+
+            out_a[idx_a] = ha.squeeze(0)
+            out_b[idx_b] = hb.squeeze(0)
+
+        return out_a, out_b
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v5_pair_aux_fusion.py
+CLASS: LocalInterfaceMatchingV2
+LINES: 576-675
+==============================================================================================================
+class LocalInterfaceMatchingV2(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        interface_dim: int,
+        top_k: int,
+        dropout: float,
+        temperature: float = 1.0,
+    ):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.interface_dim = interface_dim
+        self.top_k = top_k
+        self.temperature = temperature
+
+        pair_dim = hidden_dim * 4
+
+        self.score_mlp = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+        self.embed_mlp = nn.Sequential(
+            nn.Linear(pair_dim, interface_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(interface_dim, interface_dim),
+            nn.ReLU(inplace=True),
+        )
+
+    def forward_one(self, ha: torch.Tensor, hb: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        device = ha.device if ha.numel() else hb.device
+        if ha.numel() == 0 or hb.numel() == 0:
+            interface_emb = torch.zeros((self.interface_dim,), device=device)
+            score_stats = torch.zeros((3,), device=device)
+            return interface_emb, score_stats
+
+        na = ha.size(0)
+        nb = hb.size(0)
+
+        ha_exp = ha[:, None, :].expand(na, nb, self.hidden_dim)
+        hb_exp = hb[None, :, :].expand(na, nb, self.hidden_dim)
+
+        pair = torch.cat(
+            [
+                ha_exp,
+                hb_exp,
+                torch.abs(ha_exp - hb_exp),
+                ha_exp * hb_exp,
+            ],
+            dim=-1,
+        ).reshape(na * nb, self.hidden_dim * 4)
+
+        scores = self.score_mlp(pair).squeeze(-1)
+        k = min(self.top_k, scores.numel())
+
+        top_scores, top_idx = torch.topk(scores, k=k, largest=True)
+        top_pair = pair[top_idx]
+
+        weights = torch.softmax(top_scores / max(self.temperature, 1e-6), dim=0).unsqueeze(-1)
+        top_emb = self.embed_mlp(top_pair)
+        interface_emb = torch.sum(weights * top_emb, dim=0)
+
+        if top_scores.numel() == 1:
+            score_std = torch.zeros((), device=device)
+        else:
+            score_std = top_scores.std(unbiased=False)
+
+        score_stats = torch.stack(
+            [
+                top_scores.max(),
+                top_scores.mean(),
+                score_std,
+            ],
+            dim=0,
+        )
+
+        return interface_emb, score_stats
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        interface_outputs = []
+        score_stat_outputs = []
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+            interface_emb, score_stats = self.forward_one(h_a[idx_a], h_b[idx_b])
+            interface_outputs.append(interface_emb)
+            score_stat_outputs.append(score_stats)
+
+        return torch.stack(interface_outputs, dim=0), torch.stack(score_stat_outputs, dim=0)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v5_pair_aux_fusion.py
+CLASS: UVSiameseCrossInterfaceV2Model
+LINES: 678-805
+==============================================================================================================
+class UVSiameseCrossInterfaceV2Model(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        interface_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        top_k_interface: int,
+        dropout: float,
+        interface_temperature: float,
+        aux_dim: int = 0,
+        aux_hidden_dim: int = 64,
+        aux_dropout: float = 0.1,
+    ):
+        super().__init__()
+
+        self.encoder = UVNetGATv2Encoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_grid_channels=face_grid_channels,
+            edge_grid_channels=edge_grid_channels,
+            hidden_dim=hidden_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = BidirectionalCrossAttention(
+            hidden_dim=hidden_dim,
+            cross_heads=cross_heads,
+            dropout=dropout,
+        )
+
+        self.interface_matching = LocalInterfaceMatchingV2(
+            hidden_dim=hidden_dim,
+            interface_dim=interface_dim,
+            top_k=top_k_interface,
+            dropout=dropout,
+            temperature=interface_temperature,
+        )
+
+        base_pair_dim = hidden_dim * 4 + interface_dim + 3
+        self.aux_dim = int(aux_dim)
+        self.aux_hidden_dim = int(aux_hidden_dim)
+
+        if self.aux_dim > 0:
+            self.aux_mlp = nn.Sequential(
+                nn.Linear(self.aux_dim, aux_hidden_dim),
+                nn.ReLU(inplace=True),
+                nn.Dropout(aux_dropout),
+                nn.Linear(aux_hidden_dim, aux_hidden_dim),
+                nn.ReLU(inplace=True),
+            )
+            pair_dim = base_pair_dim + aux_hidden_dim
+        else:
+            self.aux_mlp = None
+            pair_dim = base_pair_dim
+
+        self.classifier = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def forward(self, data_a: Batch, data_b: Batch, aux_features: torch.Tensor = None) -> torch.Tensor:
+        h_a, _ = self.encoder(data_a)
+        h_b, _ = self.encoder(data_b)
+
+        num_pairs = int(data_a.num_graphs)
+        h_a_star, h_b_star = self.cross_attention(
+            h_a=h_a,
+            batch_a=data_a.batch,
+            h_b=h_b,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        z_a = global_mean_pool(h_a_star, data_a.batch)
+        z_b = global_mean_pool(h_b_star, data_b.batch)
+
+        interface_emb, interface_score_stats = self.interface_matching(
+            h_a=h_a_star,
+            batch_a=data_a.batch,
+            h_b=h_b_star,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        pair_rep = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+                interface_emb,
+                interface_score_stats,
+            ],
+            dim=-1,
+        )
+
+        if self.aux_mlp is not None:
+            if aux_features is None:
+                raise ValueError("aux_features must be provided when aux_mlp is enabled.")
+            aux_features = aux_features.float()
+            if aux_features.dim() != 2:
+                raise ValueError(f"Expected aux_features to be 2D, got shape={tuple(aux_features.shape)}")
+            if aux_features.size(1) != self.aux_dim:
+                raise ValueError(
+                    f"Aux feature dimension mismatch: expected={self.aux_dim}, got={aux_features.size(1)}"
+                )
+            aux_emb = self.aux_mlp(aux_features)
+            pair_rep = torch.cat([pair_rep, aux_emb], dim=-1)
+
+        logits = self.classifier(pair_rep).squeeze(-1)
+        return logits
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v6_pair_aux_fusion_bce_rank.py
+CLASS: FaceGridCNN
+LINES: 397-422
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=face_uv_grid.device)
+
+        # [N, H, W, C] -> [N, C, H, W]
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v6_pair_aux_fusion_bce_rank.py
+CLASS: EdgeGridCNN
+LINES: 425-450
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=edge_u_grid.device)
+
+        # [E, L, C] -> [E, C, L]
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v6_pair_aux_fusion_bce_rank.py
+CLASS: UVNetGATv2Encoder
+LINES: 453-517
+==============================================================================================================
+class UVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ):
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by gat_heads. Got {hidden_dim}, {gat_heads}")
+
+        self.face_cnn = FaceGridCNN(face_grid_channels, face_cnn_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(edge_grid_channels, edge_cnn_dim, dropout)
+
+        self.node_input_dim = node_base_dim + face_cnn_dim
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.node_proj = nn.Sequential(
+            nn.Linear(self.node_input_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            conv = GATv2Conv(
+                in_channels=hidden_dim,
+                out_channels=hidden_dim // gat_heads,
+                heads=gat_heads,
+                concat=True,
+                dropout=dropout,
+                edge_dim=self.edge_input_dim,
+                add_self_loops=False,
+            )
+            self.layers.append(conv)
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        face_feat = self.face_cnn(data.face_uv_grid)
+        edge_feat = self.edge_cnn(data.edge_u_grid)
+
+        x = torch.cat([data.x.float(), face_feat], dim=-1)
+        edge_attr = torch.cat([data.edge_attr.float(), edge_feat], dim=-1)
+
+        h = self.node_proj(x)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr=edge_attr)
+            h = F.elu(h)
+            h = self.dropout(h)
+            h = norm(h + residual)
+
+        z = global_mean_pool(h, data.batch)
+        return h, z
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v6_pair_aux_fusion_bce_rank.py
+CLASS: BidirectionalCrossAttention
+LINES: 520-573
+==============================================================================================================
+class BidirectionalCrossAttention(nn.Module):
+    def __init__(self, hidden_dim: int, cross_heads: int, dropout: float):
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by cross_heads. Got {hidden_dim}, {cross_heads}")
+
+        self.attn = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.norm_a = nn.LayerNorm(hidden_dim)
+        self.norm_b = nn.LayerNorm(hidden_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim),
+        )
+        self.norm_ffn_a = nn.LayerNorm(hidden_dim)
+        self.norm_ffn_b = nn.LayerNorm(hidden_dim)
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        out_a = torch.empty_like(h_a)
+        out_b = torch.empty_like(h_b)
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+
+            ha = h_a[idx_a].unsqueeze(0)
+            hb = h_b[idx_b].unsqueeze(0)
+
+            ca, _ = self.attn(query=ha, key=hb, value=hb, need_weights=False)
+            cb, _ = self.attn(query=hb, key=ha, value=ha, need_weights=False)
+
+            ha = self.norm_a(ha + ca)
+            hb = self.norm_b(hb + cb)
+
+            ha = self.norm_ffn_a(ha + self.ffn(ha))
+            hb = self.norm_ffn_b(hb + self.ffn(hb))
+
+            out_a[idx_a] = ha.squeeze(0)
+            out_b[idx_b] = hb.squeeze(0)
+
+        return out_a, out_b
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v6_pair_aux_fusion_bce_rank.py
+CLASS: LocalInterfaceMatchingV2
+LINES: 576-675
+==============================================================================================================
+class LocalInterfaceMatchingV2(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        interface_dim: int,
+        top_k: int,
+        dropout: float,
+        temperature: float = 1.0,
+    ):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.interface_dim = interface_dim
+        self.top_k = top_k
+        self.temperature = temperature
+
+        pair_dim = hidden_dim * 4
+
+        self.score_mlp = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+        self.embed_mlp = nn.Sequential(
+            nn.Linear(pair_dim, interface_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(interface_dim, interface_dim),
+            nn.ReLU(inplace=True),
+        )
+
+    def forward_one(self, ha: torch.Tensor, hb: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        device = ha.device if ha.numel() else hb.device
+        if ha.numel() == 0 or hb.numel() == 0:
+            interface_emb = torch.zeros((self.interface_dim,), device=device)
+            score_stats = torch.zeros((3,), device=device)
+            return interface_emb, score_stats
+
+        na = ha.size(0)
+        nb = hb.size(0)
+
+        ha_exp = ha[:, None, :].expand(na, nb, self.hidden_dim)
+        hb_exp = hb[None, :, :].expand(na, nb, self.hidden_dim)
+
+        pair = torch.cat(
+            [
+                ha_exp,
+                hb_exp,
+                torch.abs(ha_exp - hb_exp),
+                ha_exp * hb_exp,
+            ],
+            dim=-1,
+        ).reshape(na * nb, self.hidden_dim * 4)
+
+        scores = self.score_mlp(pair).squeeze(-1)
+        k = min(self.top_k, scores.numel())
+
+        top_scores, top_idx = torch.topk(scores, k=k, largest=True)
+        top_pair = pair[top_idx]
+
+        weights = torch.softmax(top_scores / max(self.temperature, 1e-6), dim=0).unsqueeze(-1)
+        top_emb = self.embed_mlp(top_pair)
+        interface_emb = torch.sum(weights * top_emb, dim=0)
+
+        if top_scores.numel() == 1:
+            score_std = torch.zeros((), device=device)
+        else:
+            score_std = top_scores.std(unbiased=False)
+
+        score_stats = torch.stack(
+            [
+                top_scores.max(),
+                top_scores.mean(),
+                score_std,
+            ],
+            dim=0,
+        )
+
+        return interface_emb, score_stats
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        interface_outputs = []
+        score_stat_outputs = []
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+            interface_emb, score_stats = self.forward_one(h_a[idx_a], h_b[idx_b])
+            interface_outputs.append(interface_emb)
+            score_stat_outputs.append(score_stats)
+
+        return torch.stack(interface_outputs, dim=0), torch.stack(score_stat_outputs, dim=0)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v6_pair_aux_fusion_bce_rank.py
+CLASS: UVSiameseCrossInterfaceV2Model
+LINES: 678-805
+==============================================================================================================
+class UVSiameseCrossInterfaceV2Model(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        interface_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        top_k_interface: int,
+        dropout: float,
+        interface_temperature: float,
+        aux_dim: int = 0,
+        aux_hidden_dim: int = 64,
+        aux_dropout: float = 0.1,
+    ):
+        super().__init__()
+
+        self.encoder = UVNetGATv2Encoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_grid_channels=face_grid_channels,
+            edge_grid_channels=edge_grid_channels,
+            hidden_dim=hidden_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = BidirectionalCrossAttention(
+            hidden_dim=hidden_dim,
+            cross_heads=cross_heads,
+            dropout=dropout,
+        )
+
+        self.interface_matching = LocalInterfaceMatchingV2(
+            hidden_dim=hidden_dim,
+            interface_dim=interface_dim,
+            top_k=top_k_interface,
+            dropout=dropout,
+            temperature=interface_temperature,
+        )
+
+        base_pair_dim = hidden_dim * 4 + interface_dim + 3
+        self.aux_dim = int(aux_dim)
+        self.aux_hidden_dim = int(aux_hidden_dim)
+
+        if self.aux_dim > 0:
+            self.aux_mlp = nn.Sequential(
+                nn.Linear(self.aux_dim, aux_hidden_dim),
+                nn.ReLU(inplace=True),
+                nn.Dropout(aux_dropout),
+                nn.Linear(aux_hidden_dim, aux_hidden_dim),
+                nn.ReLU(inplace=True),
+            )
+            pair_dim = base_pair_dim + aux_hidden_dim
+        else:
+            self.aux_mlp = None
+            pair_dim = base_pair_dim
+
+        self.classifier = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def forward(self, data_a: Batch, data_b: Batch, aux_features: torch.Tensor = None) -> torch.Tensor:
+        h_a, _ = self.encoder(data_a)
+        h_b, _ = self.encoder(data_b)
+
+        num_pairs = int(data_a.num_graphs)
+        h_a_star, h_b_star = self.cross_attention(
+            h_a=h_a,
+            batch_a=data_a.batch,
+            h_b=h_b,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        z_a = global_mean_pool(h_a_star, data_a.batch)
+        z_b = global_mean_pool(h_b_star, data_b.batch)
+
+        interface_emb, interface_score_stats = self.interface_matching(
+            h_a=h_a_star,
+            batch_a=data_a.batch,
+            h_b=h_b_star,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        pair_rep = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+                interface_emb,
+                interface_score_stats,
+            ],
+            dim=-1,
+        )
+
+        if self.aux_mlp is not None:
+            if aux_features is None:
+                raise ValueError("aux_features must be provided when aux_mlp is enabled.")
+            aux_features = aux_features.float()
+            if aux_features.dim() != 2:
+                raise ValueError(f"Expected aux_features to be 2D, got shape={tuple(aux_features.shape)}")
+            if aux_features.size(1) != self.aux_dim:
+                raise ValueError(
+                    f"Aux feature dimension mismatch: expected={self.aux_dim}, got={aux_features.size(1)}"
+                )
+            aux_emb = self.aux_mlp(aux_features)
+            pair_rep = torch.cat([pair_rep, aux_emb], dim=-1)
+
+        logits = self.classifier(pair_rep).squeeze(-1)
+        return logits
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: FaceGridCNN
+LINES: 373-392
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout2d(dropout),
+            nn.AdaptiveAvgPool2d(1),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: EdgeGridCNN
+LINES: 395-417
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.network = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.AdaptiveAvgPool1d(1),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.shape[0] == 0:
+            return edge_u_grid.new_empty((0, self.hidden_dim))
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: UVNetFeatureFusionGATv2Encoder
+LINES: 420-445
+==============================================================================================================
+class UVNetFeatureFusionGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % 16 != 0:
+            raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+
+        self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+        self.face_fusion = nn.Sequential(
+            nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        face_cnn_h = self.face_cnn(data.face_uv_grid)
+        node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+        return node_h
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: UVNetFeatureFusionGATv2PairClassifier
+LINES: 448-516
+==============================================================================================================
+class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError("hidden_dim must be divisible by cross_heads.")
+
+        self.encoder = UVNetFeatureFusionGATv2Encoder(
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+            face_feature_dim=face_feature_dim,
+            edge_feature_dim=edge_feature_dim,
+        )
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.cross_norm_a = nn.LayerNorm(hidden_dim)
+        self.cross_norm_b = nn.LayerNorm(hidden_dim)
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim * 2),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+    def forward(self, batch_a: Batch, batch_b: Batch) -> torch.Tensor:
+        nodes_a = self.encoder(batch_a)
+        nodes_b = self.encoder(batch_b)
+        logits: list[torch.Tensor] = []
+
+        for pair_index in range(batch_a.num_graphs):
+            start_a = int(batch_a.ptr[pair_index].item())
+            end_a = int(batch_a.ptr[pair_index + 1].item())
+            start_b = int(batch_b.ptr[pair_index].item())
+            end_b = int(batch_b.ptr[pair_index + 1].item())
+
+            seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+            seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+
+            cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+            cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+            seq_a = self.cross_norm_a(seq_a + cross_a)
+            seq_b = self.cross_norm_b(seq_b + cross_b)
+
+            z_a = seq_a.mean(dim=1).squeeze(0)
+            z_b = seq_b.mean(dim=1).squeeze(0)
+            pair_h = torch.cat(
+                [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+                dim=-1,
+            )
+            logits.append(self.classifier(pair_h).squeeze(-1))
+
+        return torch.stack(logits)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: FaceGridCNN
+LINES: 373-392
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout2d(dropout),
+            nn.AdaptiveAvgPool2d(1),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: EdgeGridCNN
+LINES: 395-417
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.network = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.AdaptiveAvgPool1d(1),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.shape[0] == 0:
+            return edge_u_grid.new_empty((0, self.hidden_dim))
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: UVNetFeatureFusionGATv2Encoder
+LINES: 420-445
+==============================================================================================================
+class UVNetFeatureFusionGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % 16 != 0:
+            raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+
+        self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+        self.face_fusion = nn.Sequential(
+            nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        face_cnn_h = self.face_cnn(data.face_uv_grid)
+        node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+        return node_h
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: UVNetFeatureFusionGATv2PairClassifier
+LINES: 448-516
+==============================================================================================================
+class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError("hidden_dim must be divisible by cross_heads.")
+
+        self.encoder = UVNetFeatureFusionGATv2Encoder(
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+            face_feature_dim=face_feature_dim,
+            edge_feature_dim=edge_feature_dim,
+        )
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.cross_norm_a = nn.LayerNorm(hidden_dim)
+        self.cross_norm_b = nn.LayerNorm(hidden_dim)
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim * 2),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+    def forward(self, batch_a: Batch, batch_b: Batch) -> torch.Tensor:
+        nodes_a = self.encoder(batch_a)
+        nodes_b = self.encoder(batch_b)
+        logits: list[torch.Tensor] = []
+
+        for pair_index in range(batch_a.num_graphs):
+            start_a = int(batch_a.ptr[pair_index].item())
+            end_a = int(batch_a.ptr[pair_index + 1].item())
+            start_b = int(batch_b.ptr[pair_index].item())
+            end_b = int(batch_b.ptr[pair_index + 1].item())
+
+            seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+            seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+
+            cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+            cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+            seq_a = self.cross_norm_a(seq_a + cross_a)
+            seq_b = self.cross_norm_b(seq_b + cross_b)
+
+            z_a = seq_a.mean(dim=1).squeeze(0)
+            z_b = seq_b.mean(dim=1).squeeze(0)
+            pair_h = torch.cat(
+                [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+                dim=-1,
+            )
+            logits.append(self.classifier(pair_h).squeeze(-1))
+
+        return torch.stack(logits)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: FaceGridCNN
+LINES: 373-392
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout2d(dropout),
+            nn.AdaptiveAvgPool2d(1),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: EdgeGridCNN
+LINES: 395-417
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.network = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.AdaptiveAvgPool1d(1),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.shape[0] == 0:
+            return edge_u_grid.new_empty((0, self.hidden_dim))
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: UVNetFeatureFusionGATv2Encoder
+LINES: 420-445
+==============================================================================================================
+class UVNetFeatureFusionGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % 16 != 0:
+            raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+
+        self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+        self.face_fusion = nn.Sequential(
+            nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        face_cnn_h = self.face_cnn(data.face_uv_grid)
+        node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+        return node_h
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\gnn\train_uvnet_type_fusion_no_gatv2_full.py
+CLASS: UVNetFeatureFusionGATv2PairClassifier
+LINES: 448-516
+==============================================================================================================
+class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError("hidden_dim must be divisible by cross_heads.")
+
+        self.encoder = UVNetFeatureFusionGATv2Encoder(
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+            face_feature_dim=face_feature_dim,
+            edge_feature_dim=edge_feature_dim,
+        )
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.cross_norm_a = nn.LayerNorm(hidden_dim)
+        self.cross_norm_b = nn.LayerNorm(hidden_dim)
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim * 2),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+    def forward(self, batch_a: Batch, batch_b: Batch) -> torch.Tensor:
+        nodes_a = self.encoder(batch_a)
+        nodes_b = self.encoder(batch_b)
+        logits: list[torch.Tensor] = []
+
+        for pair_index in range(batch_a.num_graphs):
+            start_a = int(batch_a.ptr[pair_index].item())
+            end_a = int(batch_a.ptr[pair_index + 1].item())
+            start_b = int(batch_b.ptr[pair_index].item())
+            end_b = int(batch_b.ptr[pair_index + 1].item())
+
+            seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+            seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+
+            cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+            cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+            seq_a = self.cross_norm_a(seq_a + cross_a)
+            seq_b = self.cross_norm_b(seq_b + cross_b)
+
+            z_a = seq_a.mean(dim=1).squeeze(0)
+            z_b = seq_b.mean(dim=1).squeeze(0)
+            pair_h = torch.cat(
+                [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+                dim=-1,
+            )
+            logits.append(self.classifier(pair_h).squeeze(-1))
+
+        return torch.stack(logits)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\pretrained\pure_uvnet_gatv2\train_pure_uvnet_gatv2_full.py
+CLASS: FaceGridCNN
+LINES: 320-339
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout2d(dropout),
+            nn.AdaptiveAvgPool2d(1),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\pretrained\pure_uvnet_gatv2\train_pure_uvnet_gatv2_full.py
+CLASS: EdgeGridCNN
+LINES: 342-364
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.network = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.AdaptiveAvgPool1d(1),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.shape[0] == 0:
+            return edge_u_grid.new_empty((0, self.hidden_dim))
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\pretrained\pure_uvnet_gatv2\train_pure_uvnet_gatv2_full.py
+CLASS: PureUVNetGATv2Encoder
+LINES: 367-411
+==============================================================================================================
+class PureUVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError("hidden_dim must be divisible by gat_heads.")
+        if hidden_dim % 16 != 0:
+            raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+
+        self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(hidden_dim, dropout)
+        self.gat_layers = nn.ModuleList(
+            [
+                GATv2Conv(
+                    in_channels=hidden_dim,
+                    out_channels=hidden_dim // gat_heads,
+                    heads=gat_heads,
+                    concat=True,
+                    edge_dim=hidden_dim,
+                    dropout=dropout,
+                    add_self_loops=True,
+                    fill_value="mean",
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_layers = nn.ModuleList(
+            [nn.LayerNorm(hidden_dim) for _ in range(num_layers)]
+        )
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        node_h = self.face_cnn(data.face_uv_grid)
+        edge_h = self.edge_cnn(data.edge_u_grid)
+
+        for gat, norm in zip(self.gat_layers, self.norm_layers):
+            updated = gat(node_h, data.edge_index, edge_attr=edge_h)
+            node_h = norm(node_h + self.dropout(F.silu(updated)))
+
+        return node_h
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\pretrained\pure_uvnet_gatv2\train_pure_uvnet_gatv2_full.py
+CLASS: PureUVNetGATv2PairClassifier
+LINES: 424-489
+==============================================================================================================
+class PureUVNetGATv2PairClassifier(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        dropout: float,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError("hidden_dim must be divisible by cross_heads.")
+
+        self.encoder = PureUVNetGATv2Encoder(
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.cross_norm_a = nn.LayerNorm(hidden_dim)
+        self.cross_norm_b = nn.LayerNorm(hidden_dim)
+        self.graph_pool = GlobalMeanGraphPooling()
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim * 2),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+    def forward(self, batch_a: Batch, batch_b: Batch) -> torch.Tensor:
+        nodes_a = self.encoder(batch_a)
+        nodes_b = self.encoder(batch_b)
+        logits: list[torch.Tensor] = []
+
+        for pair_index in range(batch_a.num_graphs):
+            start_a = int(batch_a.ptr[pair_index].item())
+            end_a = int(batch_a.ptr[pair_index + 1].item())
+            start_b = int(batch_b.ptr[pair_index].item())
+            end_b = int(batch_b.ptr[pair_index + 1].item())
+
+            seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+            seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+
+            cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+            cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+            seq_a = self.cross_norm_a(seq_a + cross_a)
+            seq_b = self.cross_norm_b(seq_b + cross_b)
+
+            z_a = self.graph_pool(seq_a.squeeze(0))
+            z_b = self.graph_pool(seq_b.squeeze(0))
+            pair_h = torch.cat(
+                [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+                dim=-1,
+            )
+            logits.append(self.classifier(pair_h).squeeze(-1))
+
+        return torch.stack(logits)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\gnn\train_pure_uvnet_gatv2_full.py
+CLASS: FaceGridCNN
+LINES: 350-369
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout2d(dropout),
+            nn.AdaptiveAvgPool2d(1),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\gnn\train_pure_uvnet_gatv2_full.py
+CLASS: EdgeGridCNN
+LINES: 372-394
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.network = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.AdaptiveAvgPool1d(1),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.shape[0] == 0:
+            return edge_u_grid.new_empty((0, self.hidden_dim))
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\gnn\train_pure_uvnet_gatv2_full.py
+CLASS: PureUVNetGATv2Encoder
+LINES: 397-441
+==============================================================================================================
+class PureUVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError("hidden_dim must be divisible by gat_heads.")
+        if hidden_dim % 16 != 0:
+            raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+
+        self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(hidden_dim, dropout)
+        self.gat_layers = nn.ModuleList(
+            [
+                GATv2Conv(
+                    in_channels=hidden_dim,
+                    out_channels=hidden_dim // gat_heads,
+                    heads=gat_heads,
+                    concat=True,
+                    edge_dim=hidden_dim,
+                    dropout=dropout,
+                    add_self_loops=True,
+                    fill_value="mean",
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_layers = nn.ModuleList(
+            [nn.LayerNorm(hidden_dim) for _ in range(num_layers)]
+        )
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        node_h = self.face_cnn(data.face_uv_grid)
+        edge_h = self.edge_cnn(data.edge_u_grid)
+
+        for gat, norm in zip(self.gat_layers, self.norm_layers):
+            updated = gat(node_h, data.edge_index, edge_attr=edge_h)
+            node_h = norm(node_h + self.dropout(F.silu(updated)))
+
+        return node_h
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\gnn\train_pure_uvnet_gatv2_full.py
+CLASS: PureUVNetGATv2PairClassifier
+LINES: 454-519
+==============================================================================================================
+class PureUVNetGATv2PairClassifier(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        dropout: float,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError("hidden_dim must be divisible by cross_heads.")
+
+        self.encoder = PureUVNetGATv2Encoder(
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.cross_norm_a = nn.LayerNorm(hidden_dim)
+        self.cross_norm_b = nn.LayerNorm(hidden_dim)
+        self.graph_pool = GlobalMeanGraphPooling()
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim * 2),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+    def forward(self, batch_a: Batch, batch_b: Batch) -> torch.Tensor:
+        nodes_a = self.encoder(batch_a)
+        nodes_b = self.encoder(batch_b)
+        logits: list[torch.Tensor] = []
+
+        for pair_index in range(batch_a.num_graphs):
+            start_a = int(batch_a.ptr[pair_index].item())
+            end_a = int(batch_a.ptr[pair_index + 1].item())
+            start_b = int(batch_b.ptr[pair_index].item())
+            end_b = int(batch_b.ptr[pair_index + 1].item())
+
+            seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+            seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+
+            cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+            cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+            seq_a = self.cross_norm_a(seq_a + cross_a)
+            seq_b = self.cross_norm_b(seq_b + cross_b)
+
+            z_a = self.graph_pool(seq_a.squeeze(0))
+            z_b = self.graph_pool(seq_b.squeeze(0))
+            pair_h = torch.cat(
+                [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+                dim=-1,
+            )
+            logits.append(self.classifier(pair_h).squeeze(-1))
+
+        return torch.stack(logits)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v2.py
+CLASS: FaceGridCNN
+LINES: 299-324
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=face_uv_grid.device)
+
+        # [N, H, W, C] -> [N, C, H, W]
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v2.py
+CLASS: EdgeGridCNN
+LINES: 327-352
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=edge_u_grid.device)
+
+        # [E, L, C] -> [E, C, L]
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v2.py
+CLASS: UVNetGATv2Encoder
+LINES: 355-419
+==============================================================================================================
+class UVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ):
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by gat_heads. Got {hidden_dim}, {gat_heads}")
+
+        self.face_cnn = FaceGridCNN(face_grid_channels, face_cnn_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(edge_grid_channels, edge_cnn_dim, dropout)
+
+        self.node_input_dim = node_base_dim + face_cnn_dim
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.node_proj = nn.Sequential(
+            nn.Linear(self.node_input_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            conv = GATv2Conv(
+                in_channels=hidden_dim,
+                out_channels=hidden_dim // gat_heads,
+                heads=gat_heads,
+                concat=True,
+                dropout=dropout,
+                edge_dim=self.edge_input_dim,
+                add_self_loops=False,
+            )
+            self.layers.append(conv)
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        face_feat = self.face_cnn(data.face_uv_grid)
+        edge_feat = self.edge_cnn(data.edge_u_grid)
+
+        x = torch.cat([data.x.float(), face_feat], dim=-1)
+        edge_attr = torch.cat([data.edge_attr.float(), edge_feat], dim=-1)
+
+        h = self.node_proj(x)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr=edge_attr)
+            h = F.elu(h)
+            h = self.dropout(h)
+            h = norm(h + residual)
+
+        z = global_mean_pool(h, data.batch)
+        return h, z
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v2.py
+CLASS: BidirectionalCrossAttention
+LINES: 422-475
+==============================================================================================================
+class BidirectionalCrossAttention(nn.Module):
+    def __init__(self, hidden_dim: int, cross_heads: int, dropout: float):
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by cross_heads. Got {hidden_dim}, {cross_heads}")
+
+        self.attn = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.norm_a = nn.LayerNorm(hidden_dim)
+        self.norm_b = nn.LayerNorm(hidden_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim),
+        )
+        self.norm_ffn_a = nn.LayerNorm(hidden_dim)
+        self.norm_ffn_b = nn.LayerNorm(hidden_dim)
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        out_a = torch.empty_like(h_a)
+        out_b = torch.empty_like(h_b)
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+
+            ha = h_a[idx_a].unsqueeze(0)
+            hb = h_b[idx_b].unsqueeze(0)
+
+            ca, _ = self.attn(query=ha, key=hb, value=hb, need_weights=False)
+            cb, _ = self.attn(query=hb, key=ha, value=ha, need_weights=False)
+
+            ha = self.norm_a(ha + ca)
+            hb = self.norm_b(hb + cb)
+
+            ha = self.norm_ffn_a(ha + self.ffn(ha))
+            hb = self.norm_ffn_b(hb + self.ffn(hb))
+
+            out_a[idx_a] = ha.squeeze(0)
+            out_b[idx_b] = hb.squeeze(0)
+
+        return out_a, out_b
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v2.py
+CLASS: LocalInterfaceMatching
+LINES: 478-555
+==============================================================================================================
+class LocalInterfaceMatching(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        interface_dim: int,
+        top_k: int,
+        dropout: float,
+        temperature: float = 1.0,
+    ):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.interface_dim = interface_dim
+        self.top_k = top_k
+        self.temperature = temperature
+
+        pair_dim = hidden_dim * 4
+
+        self.score_mlp = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+        self.embed_mlp = nn.Sequential(
+            nn.Linear(pair_dim, interface_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(interface_dim, interface_dim),
+            nn.ReLU(inplace=True),
+        )
+
+    def forward_one(self, ha: torch.Tensor, hb: torch.Tensor) -> torch.Tensor:
+        if ha.numel() == 0 or hb.numel() == 0:
+            return torch.zeros((self.interface_dim,), device=ha.device if ha.numel() else hb.device)
+
+        na = ha.size(0)
+        nb = hb.size(0)
+
+        ha_exp = ha[:, None, :].expand(na, nb, self.hidden_dim)
+        hb_exp = hb[None, :, :].expand(na, nb, self.hidden_dim)
+
+        pair = torch.cat(
+            [
+                ha_exp,
+                hb_exp,
+                torch.abs(ha_exp - hb_exp),
+                ha_exp * hb_exp,
+            ],
+            dim=-1,
+        ).reshape(na * nb, self.hidden_dim * 4)
+
+        scores = self.score_mlp(pair).squeeze(-1)
+        k = min(self.top_k, scores.numel())
+
+        top_scores, top_idx = torch.topk(scores, k=k, largest=True)
+        top_pair = pair[top_idx]
+
+        weights = torch.softmax(top_scores / max(self.temperature, 1e-6), dim=0).unsqueeze(-1)
+        top_emb = self.embed_mlp(top_pair)
+
+        interface_emb = torch.sum(weights * top_emb, dim=0)
+        return interface_emb
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> torch.Tensor:
+        out = []
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+            out.append(self.forward_one(h_a[idx_a], h_b[idx_b]))
+        return torch.stack(out, dim=0)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v2.py
+CLASS: UVSiameseCrossInterfaceModel
+LINES: 558-652
+==============================================================================================================
+class UVSiameseCrossInterfaceModel(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        interface_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        top_k_interface: int,
+        dropout: float,
+        interface_temperature: float,
+    ):
+        super().__init__()
+
+        self.encoder = UVNetGATv2Encoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_grid_channels=face_grid_channels,
+            edge_grid_channels=edge_grid_channels,
+            hidden_dim=hidden_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = BidirectionalCrossAttention(
+            hidden_dim=hidden_dim,
+            cross_heads=cross_heads,
+            dropout=dropout,
+        )
+
+        self.interface_matching = LocalInterfaceMatching(
+            hidden_dim=hidden_dim,
+            interface_dim=interface_dim,
+            top_k=top_k_interface,
+            dropout=dropout,
+            temperature=interface_temperature,
+        )
+
+        pair_dim = hidden_dim * 4 + interface_dim
+        self.classifier = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def forward(self, data_a: Batch, data_b: Batch) -> torch.Tensor:
+        h_a, _ = self.encoder(data_a)
+        h_b, _ = self.encoder(data_b)
+
+        num_pairs = int(data_a.num_graphs)
+        h_a_star, h_b_star = self.cross_attention(
+            h_a=h_a,
+            batch_a=data_a.batch,
+            h_b=h_b,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        z_a = global_mean_pool(h_a_star, data_a.batch)
+        z_b = global_mean_pool(h_b_star, data_b.batch)
+
+        interface_emb = self.interface_matching(
+            h_a=h_a_star,
+            batch_a=data_a.batch,
+            h_b=h_b_star,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        pair_rep = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+                interface_emb,
+            ],
+            dim=-1,
+        )
+
+        logits = self.classifier(pair_rep).squeeze(-1)
+        return logits
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3.py
+CLASS: FaceGridCNN
+LINES: 300-325
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=face_uv_grid.device)
+
+        # [N, H, W, C] -> [N, C, H, W]
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3.py
+CLASS: EdgeGridCNN
+LINES: 328-353
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=edge_u_grid.device)
+
+        # [E, L, C] -> [E, C, L]
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3.py
+CLASS: UVNetGATv2Encoder
+LINES: 356-420
+==============================================================================================================
+class UVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ):
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by gat_heads. Got {hidden_dim}, {gat_heads}")
+
+        self.face_cnn = FaceGridCNN(face_grid_channels, face_cnn_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(edge_grid_channels, edge_cnn_dim, dropout)
+
+        self.node_input_dim = node_base_dim + face_cnn_dim
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.node_proj = nn.Sequential(
+            nn.Linear(self.node_input_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            conv = GATv2Conv(
+                in_channels=hidden_dim,
+                out_channels=hidden_dim // gat_heads,
+                heads=gat_heads,
+                concat=True,
+                dropout=dropout,
+                edge_dim=self.edge_input_dim,
+                add_self_loops=False,
+            )
+            self.layers.append(conv)
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        face_feat = self.face_cnn(data.face_uv_grid)
+        edge_feat = self.edge_cnn(data.edge_u_grid)
+
+        x = torch.cat([data.x.float(), face_feat], dim=-1)
+        edge_attr = torch.cat([data.edge_attr.float(), edge_feat], dim=-1)
+
+        h = self.node_proj(x)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr=edge_attr)
+            h = F.elu(h)
+            h = self.dropout(h)
+            h = norm(h + residual)
+
+        z = global_mean_pool(h, data.batch)
+        return h, z
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3.py
+CLASS: BidirectionalCrossAttention
+LINES: 423-476
+==============================================================================================================
+class BidirectionalCrossAttention(nn.Module):
+    def __init__(self, hidden_dim: int, cross_heads: int, dropout: float):
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by cross_heads. Got {hidden_dim}, {cross_heads}")
+
+        self.attn = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.norm_a = nn.LayerNorm(hidden_dim)
+        self.norm_b = nn.LayerNorm(hidden_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim),
+        )
+        self.norm_ffn_a = nn.LayerNorm(hidden_dim)
+        self.norm_ffn_b = nn.LayerNorm(hidden_dim)
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        out_a = torch.empty_like(h_a)
+        out_b = torch.empty_like(h_b)
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+
+            ha = h_a[idx_a].unsqueeze(0)
+            hb = h_b[idx_b].unsqueeze(0)
+
+            ca, _ = self.attn(query=ha, key=hb, value=hb, need_weights=False)
+            cb, _ = self.attn(query=hb, key=ha, value=ha, need_weights=False)
+
+            ha = self.norm_a(ha + ca)
+            hb = self.norm_b(hb + cb)
+
+            ha = self.norm_ffn_a(ha + self.ffn(ha))
+            hb = self.norm_ffn_b(hb + self.ffn(hb))
+
+            out_a[idx_a] = ha.squeeze(0)
+            out_b[idx_b] = hb.squeeze(0)
+
+        return out_a, out_b
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3.py
+CLASS: LocalInterfaceMatchingV2
+LINES: 479-578
+==============================================================================================================
+class LocalInterfaceMatchingV2(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        interface_dim: int,
+        top_k: int,
+        dropout: float,
+        temperature: float = 1.0,
+    ):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.interface_dim = interface_dim
+        self.top_k = top_k
+        self.temperature = temperature
+
+        pair_dim = hidden_dim * 4
+
+        self.score_mlp = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+        self.embed_mlp = nn.Sequential(
+            nn.Linear(pair_dim, interface_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(interface_dim, interface_dim),
+            nn.ReLU(inplace=True),
+        )
+
+    def forward_one(self, ha: torch.Tensor, hb: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        device = ha.device if ha.numel() else hb.device
+        if ha.numel() == 0 or hb.numel() == 0:
+            interface_emb = torch.zeros((self.interface_dim,), device=device)
+            score_stats = torch.zeros((3,), device=device)
+            return interface_emb, score_stats
+
+        na = ha.size(0)
+        nb = hb.size(0)
+
+        ha_exp = ha[:, None, :].expand(na, nb, self.hidden_dim)
+        hb_exp = hb[None, :, :].expand(na, nb, self.hidden_dim)
+
+        pair = torch.cat(
+            [
+                ha_exp,
+                hb_exp,
+                torch.abs(ha_exp - hb_exp),
+                ha_exp * hb_exp,
+            ],
+            dim=-1,
+        ).reshape(na * nb, self.hidden_dim * 4)
+
+        scores = self.score_mlp(pair).squeeze(-1)
+        k = min(self.top_k, scores.numel())
+
+        top_scores, top_idx = torch.topk(scores, k=k, largest=True)
+        top_pair = pair[top_idx]
+
+        weights = torch.softmax(top_scores / max(self.temperature, 1e-6), dim=0).unsqueeze(-1)
+        top_emb = self.embed_mlp(top_pair)
+        interface_emb = torch.sum(weights * top_emb, dim=0)
+
+        if top_scores.numel() == 1:
+            score_std = torch.zeros((), device=device)
+        else:
+            score_std = top_scores.std(unbiased=False)
+
+        score_stats = torch.stack(
+            [
+                top_scores.max(),
+                top_scores.mean(),
+                score_std,
+            ],
+            dim=0,
+        )
+
+        return interface_emb, score_stats
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        interface_outputs = []
+        score_stat_outputs = []
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+            interface_emb, score_stats = self.forward_one(h_a[idx_a], h_b[idx_b])
+            interface_outputs.append(interface_emb)
+            score_stat_outputs.append(score_stats)
+
+        return torch.stack(interface_outputs, dim=0), torch.stack(score_stat_outputs, dim=0)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3.py
+CLASS: UVSiameseCrossInterfaceV2Model
+LINES: 581-676
+==============================================================================================================
+class UVSiameseCrossInterfaceV2Model(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        interface_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        top_k_interface: int,
+        dropout: float,
+        interface_temperature: float,
+    ):
+        super().__init__()
+
+        self.encoder = UVNetGATv2Encoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_grid_channels=face_grid_channels,
+            edge_grid_channels=edge_grid_channels,
+            hidden_dim=hidden_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = BidirectionalCrossAttention(
+            hidden_dim=hidden_dim,
+            cross_heads=cross_heads,
+            dropout=dropout,
+        )
+
+        self.interface_matching = LocalInterfaceMatchingV2(
+            hidden_dim=hidden_dim,
+            interface_dim=interface_dim,
+            top_k=top_k_interface,
+            dropout=dropout,
+            temperature=interface_temperature,
+        )
+
+        pair_dim = hidden_dim * 4 + interface_dim + 3
+        self.classifier = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def forward(self, data_a: Batch, data_b: Batch) -> torch.Tensor:
+        h_a, _ = self.encoder(data_a)
+        h_b, _ = self.encoder(data_b)
+
+        num_pairs = int(data_a.num_graphs)
+        h_a_star, h_b_star = self.cross_attention(
+            h_a=h_a,
+            batch_a=data_a.batch,
+            h_b=h_b,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        z_a = global_mean_pool(h_a_star, data_a.batch)
+        z_b = global_mean_pool(h_b_star, data_b.batch)
+
+        interface_emb, interface_score_stats = self.interface_matching(
+            h_a=h_a_star,
+            batch_a=data_a.batch,
+            h_b=h_b_star,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        pair_rep = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+                interface_emb,
+                interface_score_stats,
+            ],
+            dim=-1,
+        )
+
+        logits = self.classifier(pair_rep).squeeze(-1)
+        return logits
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3_backup_before_sameasm_rank.py
+CLASS: FaceGridCNN
+LINES: 300-325
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=face_uv_grid.device)
+
+        # [N, H, W, C] -> [N, C, H, W]
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3_backup_before_sameasm_rank.py
+CLASS: EdgeGridCNN
+LINES: 328-353
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=edge_u_grid.device)
+
+        # [E, L, C] -> [E, C, L]
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3_backup_before_sameasm_rank.py
+CLASS: UVNetGATv2Encoder
+LINES: 356-420
+==============================================================================================================
+class UVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ):
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by gat_heads. Got {hidden_dim}, {gat_heads}")
+
+        self.face_cnn = FaceGridCNN(face_grid_channels, face_cnn_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(edge_grid_channels, edge_cnn_dim, dropout)
+
+        self.node_input_dim = node_base_dim + face_cnn_dim
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.node_proj = nn.Sequential(
+            nn.Linear(self.node_input_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            conv = GATv2Conv(
+                in_channels=hidden_dim,
+                out_channels=hidden_dim // gat_heads,
+                heads=gat_heads,
+                concat=True,
+                dropout=dropout,
+                edge_dim=self.edge_input_dim,
+                add_self_loops=False,
+            )
+            self.layers.append(conv)
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        face_feat = self.face_cnn(data.face_uv_grid)
+        edge_feat = self.edge_cnn(data.edge_u_grid)
+
+        x = torch.cat([data.x.float(), face_feat], dim=-1)
+        edge_attr = torch.cat([data.edge_attr.float(), edge_feat], dim=-1)
+
+        h = self.node_proj(x)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr=edge_attr)
+            h = F.elu(h)
+            h = self.dropout(h)
+            h = norm(h + residual)
+
+        z = global_mean_pool(h, data.batch)
+        return h, z
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3_backup_before_sameasm_rank.py
+CLASS: BidirectionalCrossAttention
+LINES: 423-476
+==============================================================================================================
+class BidirectionalCrossAttention(nn.Module):
+    def __init__(self, hidden_dim: int, cross_heads: int, dropout: float):
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by cross_heads. Got {hidden_dim}, {cross_heads}")
+
+        self.attn = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.norm_a = nn.LayerNorm(hidden_dim)
+        self.norm_b = nn.LayerNorm(hidden_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim),
+        )
+        self.norm_ffn_a = nn.LayerNorm(hidden_dim)
+        self.norm_ffn_b = nn.LayerNorm(hidden_dim)
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        out_a = torch.empty_like(h_a)
+        out_b = torch.empty_like(h_b)
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+
+            ha = h_a[idx_a].unsqueeze(0)
+            hb = h_b[idx_b].unsqueeze(0)
+
+            ca, _ = self.attn(query=ha, key=hb, value=hb, need_weights=False)
+            cb, _ = self.attn(query=hb, key=ha, value=ha, need_weights=False)
+
+            ha = self.norm_a(ha + ca)
+            hb = self.norm_b(hb + cb)
+
+            ha = self.norm_ffn_a(ha + self.ffn(ha))
+            hb = self.norm_ffn_b(hb + self.ffn(hb))
+
+            out_a[idx_a] = ha.squeeze(0)
+            out_b[idx_b] = hb.squeeze(0)
+
+        return out_a, out_b
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3_backup_before_sameasm_rank.py
+CLASS: LocalInterfaceMatchingV2
+LINES: 479-578
+==============================================================================================================
+class LocalInterfaceMatchingV2(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        interface_dim: int,
+        top_k: int,
+        dropout: float,
+        temperature: float = 1.0,
+    ):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.interface_dim = interface_dim
+        self.top_k = top_k
+        self.temperature = temperature
+
+        pair_dim = hidden_dim * 4
+
+        self.score_mlp = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+        self.embed_mlp = nn.Sequential(
+            nn.Linear(pair_dim, interface_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(interface_dim, interface_dim),
+            nn.ReLU(inplace=True),
+        )
+
+    def forward_one(self, ha: torch.Tensor, hb: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        device = ha.device if ha.numel() else hb.device
+        if ha.numel() == 0 or hb.numel() == 0:
+            interface_emb = torch.zeros((self.interface_dim,), device=device)
+            score_stats = torch.zeros((3,), device=device)
+            return interface_emb, score_stats
+
+        na = ha.size(0)
+        nb = hb.size(0)
+
+        ha_exp = ha[:, None, :].expand(na, nb, self.hidden_dim)
+        hb_exp = hb[None, :, :].expand(na, nb, self.hidden_dim)
+
+        pair = torch.cat(
+            [
+                ha_exp,
+                hb_exp,
+                torch.abs(ha_exp - hb_exp),
+                ha_exp * hb_exp,
+            ],
+            dim=-1,
+        ).reshape(na * nb, self.hidden_dim * 4)
+
+        scores = self.score_mlp(pair).squeeze(-1)
+        k = min(self.top_k, scores.numel())
+
+        top_scores, top_idx = torch.topk(scores, k=k, largest=True)
+        top_pair = pair[top_idx]
+
+        weights = torch.softmax(top_scores / max(self.temperature, 1e-6), dim=0).unsqueeze(-1)
+        top_emb = self.embed_mlp(top_pair)
+        interface_emb = torch.sum(weights * top_emb, dim=0)
+
+        if top_scores.numel() == 1:
+            score_std = torch.zeros((), device=device)
+        else:
+            score_std = top_scores.std(unbiased=False)
+
+        score_stats = torch.stack(
+            [
+                top_scores.max(),
+                top_scores.mean(),
+                score_std,
+            ],
+            dim=0,
+        )
+
+        return interface_emb, score_stats
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        interface_outputs = []
+        score_stat_outputs = []
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+            interface_emb, score_stats = self.forward_one(h_a[idx_a], h_b[idx_b])
+            interface_outputs.append(interface_emb)
+            score_stat_outputs.append(score_stats)
+
+        return torch.stack(interface_outputs, dim=0), torch.stack(score_stat_outputs, dim=0)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v3_backup_before_sameasm_rank.py
+CLASS: UVSiameseCrossInterfaceV2Model
+LINES: 581-676
+==============================================================================================================
+class UVSiameseCrossInterfaceV2Model(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        interface_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        top_k_interface: int,
+        dropout: float,
+        interface_temperature: float,
+    ):
+        super().__init__()
+
+        self.encoder = UVNetGATv2Encoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_grid_channels=face_grid_channels,
+            edge_grid_channels=edge_grid_channels,
+            hidden_dim=hidden_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = BidirectionalCrossAttention(
+            hidden_dim=hidden_dim,
+            cross_heads=cross_heads,
+            dropout=dropout,
+        )
+
+        self.interface_matching = LocalInterfaceMatchingV2(
+            hidden_dim=hidden_dim,
+            interface_dim=interface_dim,
+            top_k=top_k_interface,
+            dropout=dropout,
+            temperature=interface_temperature,
+        )
+
+        pair_dim = hidden_dim * 4 + interface_dim + 3
+        self.classifier = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def forward(self, data_a: Batch, data_b: Batch) -> torch.Tensor:
+        h_a, _ = self.encoder(data_a)
+        h_b, _ = self.encoder(data_b)
+
+        num_pairs = int(data_a.num_graphs)
+        h_a_star, h_b_star = self.cross_attention(
+            h_a=h_a,
+            batch_a=data_a.batch,
+            h_b=h_b,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        z_a = global_mean_pool(h_a_star, data_a.batch)
+        z_b = global_mean_pool(h_b_star, data_b.batch)
+
+        interface_emb, interface_score_stats = self.interface_matching(
+            h_a=h_a_star,
+            batch_a=data_a.batch,
+            h_b=h_b_star,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        pair_rep = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+                interface_emb,
+                interface_score_stats,
+            ],
+            dim=-1,
+        )
+
+        logits = self.classifier(pair_rep).squeeze(-1)
+        return logits
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v4_sameasm_rank.py
+CLASS: FaceGridCNN
+LINES: 300-325
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=face_uv_grid.device)
+
+        # [N, H, W, C] -> [N, C, H, W]
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v4_sameasm_rank.py
+CLASS: EdgeGridCNN
+LINES: 328-353
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=edge_u_grid.device)
+
+        # [E, L, C] -> [E, C, L]
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v4_sameasm_rank.py
+CLASS: UVNetGATv2Encoder
+LINES: 356-420
+==============================================================================================================
+class UVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ):
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by gat_heads. Got {hidden_dim}, {gat_heads}")
+
+        self.face_cnn = FaceGridCNN(face_grid_channels, face_cnn_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(edge_grid_channels, edge_cnn_dim, dropout)
+
+        self.node_input_dim = node_base_dim + face_cnn_dim
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.node_proj = nn.Sequential(
+            nn.Linear(self.node_input_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            conv = GATv2Conv(
+                in_channels=hidden_dim,
+                out_channels=hidden_dim // gat_heads,
+                heads=gat_heads,
+                concat=True,
+                dropout=dropout,
+                edge_dim=self.edge_input_dim,
+                add_self_loops=False,
+            )
+            self.layers.append(conv)
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        face_feat = self.face_cnn(data.face_uv_grid)
+        edge_feat = self.edge_cnn(data.edge_u_grid)
+
+        x = torch.cat([data.x.float(), face_feat], dim=-1)
+        edge_attr = torch.cat([data.edge_attr.float(), edge_feat], dim=-1)
+
+        h = self.node_proj(x)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr=edge_attr)
+            h = F.elu(h)
+            h = self.dropout(h)
+            h = norm(h + residual)
+
+        z = global_mean_pool(h, data.batch)
+        return h, z
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v4_sameasm_rank.py
+CLASS: BidirectionalCrossAttention
+LINES: 423-476
+==============================================================================================================
+class BidirectionalCrossAttention(nn.Module):
+    def __init__(self, hidden_dim: int, cross_heads: int, dropout: float):
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by cross_heads. Got {hidden_dim}, {cross_heads}")
+
+        self.attn = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.norm_a = nn.LayerNorm(hidden_dim)
+        self.norm_b = nn.LayerNorm(hidden_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim),
+        )
+        self.norm_ffn_a = nn.LayerNorm(hidden_dim)
+        self.norm_ffn_b = nn.LayerNorm(hidden_dim)
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        out_a = torch.empty_like(h_a)
+        out_b = torch.empty_like(h_b)
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+
+            ha = h_a[idx_a].unsqueeze(0)
+            hb = h_b[idx_b].unsqueeze(0)
+
+            ca, _ = self.attn(query=ha, key=hb, value=hb, need_weights=False)
+            cb, _ = self.attn(query=hb, key=ha, value=ha, need_weights=False)
+
+            ha = self.norm_a(ha + ca)
+            hb = self.norm_b(hb + cb)
+
+            ha = self.norm_ffn_a(ha + self.ffn(ha))
+            hb = self.norm_ffn_b(hb + self.ffn(hb))
+
+            out_a[idx_a] = ha.squeeze(0)
+            out_b[idx_b] = hb.squeeze(0)
+
+        return out_a, out_b
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v4_sameasm_rank.py
+CLASS: LocalInterfaceMatchingV2
+LINES: 479-578
+==============================================================================================================
+class LocalInterfaceMatchingV2(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        interface_dim: int,
+        top_k: int,
+        dropout: float,
+        temperature: float = 1.0,
+    ):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.interface_dim = interface_dim
+        self.top_k = top_k
+        self.temperature = temperature
+
+        pair_dim = hidden_dim * 4
+
+        self.score_mlp = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+        self.embed_mlp = nn.Sequential(
+            nn.Linear(pair_dim, interface_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(interface_dim, interface_dim),
+            nn.ReLU(inplace=True),
+        )
+
+    def forward_one(self, ha: torch.Tensor, hb: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        device = ha.device if ha.numel() else hb.device
+        if ha.numel() == 0 or hb.numel() == 0:
+            interface_emb = torch.zeros((self.interface_dim,), device=device)
+            score_stats = torch.zeros((3,), device=device)
+            return interface_emb, score_stats
+
+        na = ha.size(0)
+        nb = hb.size(0)
+
+        ha_exp = ha[:, None, :].expand(na, nb, self.hidden_dim)
+        hb_exp = hb[None, :, :].expand(na, nb, self.hidden_dim)
+
+        pair = torch.cat(
+            [
+                ha_exp,
+                hb_exp,
+                torch.abs(ha_exp - hb_exp),
+                ha_exp * hb_exp,
+            ],
+            dim=-1,
+        ).reshape(na * nb, self.hidden_dim * 4)
+
+        scores = self.score_mlp(pair).squeeze(-1)
+        k = min(self.top_k, scores.numel())
+
+        top_scores, top_idx = torch.topk(scores, k=k, largest=True)
+        top_pair = pair[top_idx]
+
+        weights = torch.softmax(top_scores / max(self.temperature, 1e-6), dim=0).unsqueeze(-1)
+        top_emb = self.embed_mlp(top_pair)
+        interface_emb = torch.sum(weights * top_emb, dim=0)
+
+        if top_scores.numel() == 1:
+            score_std = torch.zeros((), device=device)
+        else:
+            score_std = top_scores.std(unbiased=False)
+
+        score_stats = torch.stack(
+            [
+                top_scores.max(),
+                top_scores.mean(),
+                score_std,
+            ],
+            dim=0,
+        )
+
+        return interface_emb, score_stats
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        interface_outputs = []
+        score_stat_outputs = []
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+            interface_emb, score_stats = self.forward_one(h_a[idx_a], h_b[idx_b])
+            interface_outputs.append(interface_emb)
+            score_stat_outputs.append(score_stats)
+
+        return torch.stack(interface_outputs, dim=0), torch.stack(score_stat_outputs, dim=0)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v4_sameasm_rank.py
+CLASS: UVSiameseCrossInterfaceV2Model
+LINES: 581-676
+==============================================================================================================
+class UVSiameseCrossInterfaceV2Model(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        interface_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        top_k_interface: int,
+        dropout: float,
+        interface_temperature: float,
+    ):
+        super().__init__()
+
+        self.encoder = UVNetGATv2Encoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_grid_channels=face_grid_channels,
+            edge_grid_channels=edge_grid_channels,
+            hidden_dim=hidden_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = BidirectionalCrossAttention(
+            hidden_dim=hidden_dim,
+            cross_heads=cross_heads,
+            dropout=dropout,
+        )
+
+        self.interface_matching = LocalInterfaceMatchingV2(
+            hidden_dim=hidden_dim,
+            interface_dim=interface_dim,
+            top_k=top_k_interface,
+            dropout=dropout,
+            temperature=interface_temperature,
+        )
+
+        pair_dim = hidden_dim * 4 + interface_dim + 3
+        self.classifier = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def forward(self, data_a: Batch, data_b: Batch) -> torch.Tensor:
+        h_a, _ = self.encoder(data_a)
+        h_b, _ = self.encoder(data_b)
+
+        num_pairs = int(data_a.num_graphs)
+        h_a_star, h_b_star = self.cross_attention(
+            h_a=h_a,
+            batch_a=data_a.batch,
+            h_b=h_b,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        z_a = global_mean_pool(h_a_star, data_a.batch)
+        z_b = global_mean_pool(h_b_star, data_b.batch)
+
+        interface_emb, interface_score_stats = self.interface_matching(
+            h_a=h_a_star,
+            batch_a=data_a.batch,
+            h_b=h_b_star,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        pair_rep = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+                interface_emb,
+                interface_score_stats,
+            ],
+            dim=-1,
+        )
+
+        logits = self.classifier(pair_rep).squeeze(-1)
+        return logits
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v7_same_assembly_negative_only.py
+CLASS: FaceGridCNN
+LINES: 397-422
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=face_uv_grid.device)
+
+        # [N, H, W, C] -> [N, C, H, W]
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v7_same_assembly_negative_only.py
+CLASS: EdgeGridCNN
+LINES: 425-450
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, in_channels: int, out_dim: int, dropout: float):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(in_channels, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64, out_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj[1].out_features), device=edge_u_grid.device)
+
+        # [E, L, C] -> [E, C, L]
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.proj(self.net(x))
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v7_same_assembly_negative_only.py
+CLASS: UVNetGATv2Encoder
+LINES: 453-517
+==============================================================================================================
+class UVNetGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+    ):
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by gat_heads. Got {hidden_dim}, {gat_heads}")
+
+        self.face_cnn = FaceGridCNN(face_grid_channels, face_cnn_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(edge_grid_channels, edge_cnn_dim, dropout)
+
+        self.node_input_dim = node_base_dim + face_cnn_dim
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.node_proj = nn.Sequential(
+            nn.Linear(self.node_input_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+        )
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            conv = GATv2Conv(
+                in_channels=hidden_dim,
+                out_channels=hidden_dim // gat_heads,
+                heads=gat_heads,
+                concat=True,
+                dropout=dropout,
+                edge_dim=self.edge_input_dim,
+                add_self_loops=False,
+            )
+            self.layers.append(conv)
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        face_feat = self.face_cnn(data.face_uv_grid)
+        edge_feat = self.edge_cnn(data.edge_u_grid)
+
+        x = torch.cat([data.x.float(), face_feat], dim=-1)
+        edge_attr = torch.cat([data.edge_attr.float(), edge_feat], dim=-1)
+
+        h = self.node_proj(x)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr=edge_attr)
+            h = F.elu(h)
+            h = self.dropout(h)
+            h = norm(h + residual)
+
+        z = global_mean_pool(h, data.batch)
+        return h, z
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v7_same_assembly_negative_only.py
+CLASS: BidirectionalCrossAttention
+LINES: 520-573
+==============================================================================================================
+class BidirectionalCrossAttention(nn.Module):
+    def __init__(self, hidden_dim: int, cross_heads: int, dropout: float):
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError(f"hidden_dim must be divisible by cross_heads. Got {hidden_dim}, {cross_heads}")
+
+        self.attn = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.norm_a = nn.LayerNorm(hidden_dim)
+        self.norm_b = nn.LayerNorm(hidden_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim),
+        )
+        self.norm_ffn_a = nn.LayerNorm(hidden_dim)
+        self.norm_ffn_b = nn.LayerNorm(hidden_dim)
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        out_a = torch.empty_like(h_a)
+        out_b = torch.empty_like(h_b)
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+
+            ha = h_a[idx_a].unsqueeze(0)
+            hb = h_b[idx_b].unsqueeze(0)
+
+            ca, _ = self.attn(query=ha, key=hb, value=hb, need_weights=False)
+            cb, _ = self.attn(query=hb, key=ha, value=ha, need_weights=False)
+
+            ha = self.norm_a(ha + ca)
+            hb = self.norm_b(hb + cb)
+
+            ha = self.norm_ffn_a(ha + self.ffn(ha))
+            hb = self.norm_ffn_b(hb + self.ffn(hb))
+
+            out_a[idx_a] = ha.squeeze(0)
+            out_b[idx_b] = hb.squeeze(0)
+
+        return out_a, out_b
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v7_same_assembly_negative_only.py
+CLASS: LocalInterfaceMatchingV2
+LINES: 576-675
+==============================================================================================================
+class LocalInterfaceMatchingV2(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        interface_dim: int,
+        top_k: int,
+        dropout: float,
+        temperature: float = 1.0,
+    ):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.interface_dim = interface_dim
+        self.top_k = top_k
+        self.temperature = temperature
+
+        pair_dim = hidden_dim * 4
+
+        self.score_mlp = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+        self.embed_mlp = nn.Sequential(
+            nn.Linear(pair_dim, interface_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(interface_dim, interface_dim),
+            nn.ReLU(inplace=True),
+        )
+
+    def forward_one(self, ha: torch.Tensor, hb: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        device = ha.device if ha.numel() else hb.device
+        if ha.numel() == 0 or hb.numel() == 0:
+            interface_emb = torch.zeros((self.interface_dim,), device=device)
+            score_stats = torch.zeros((3,), device=device)
+            return interface_emb, score_stats
+
+        na = ha.size(0)
+        nb = hb.size(0)
+
+        ha_exp = ha[:, None, :].expand(na, nb, self.hidden_dim)
+        hb_exp = hb[None, :, :].expand(na, nb, self.hidden_dim)
+
+        pair = torch.cat(
+            [
+                ha_exp,
+                hb_exp,
+                torch.abs(ha_exp - hb_exp),
+                ha_exp * hb_exp,
+            ],
+            dim=-1,
+        ).reshape(na * nb, self.hidden_dim * 4)
+
+        scores = self.score_mlp(pair).squeeze(-1)
+        k = min(self.top_k, scores.numel())
+
+        top_scores, top_idx = torch.topk(scores, k=k, largest=True)
+        top_pair = pair[top_idx]
+
+        weights = torch.softmax(top_scores / max(self.temperature, 1e-6), dim=0).unsqueeze(-1)
+        top_emb = self.embed_mlp(top_pair)
+        interface_emb = torch.sum(weights * top_emb, dim=0)
+
+        if top_scores.numel() == 1:
+            score_std = torch.zeros((), device=device)
+        else:
+            score_std = top_scores.std(unbiased=False)
+
+        score_stats = torch.stack(
+            [
+                top_scores.max(),
+                top_scores.mean(),
+                score_std,
+            ],
+            dim=0,
+        )
+
+        return interface_emb, score_stats
+
+    def forward(
+        self,
+        h_a: torch.Tensor,
+        batch_a: torch.Tensor,
+        h_b: torch.Tensor,
+        batch_b: torch.Tensor,
+        num_pairs: int,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        interface_outputs = []
+        score_stat_outputs = []
+
+        for i in range(num_pairs):
+            idx_a = torch.where(batch_a == i)[0]
+            idx_b = torch.where(batch_b == i)[0]
+            interface_emb, score_stats = self.forward_one(h_a[idx_a], h_b[idx_b])
+            interface_outputs.append(interface_emb)
+            score_stat_outputs.append(score_stats)
+
+        return torch.stack(interface_outputs, dim=0), torch.stack(score_stat_outputs, dim=0)
+
+==============================================================================================================
+FILE: D:\soyoung\cad_uvnet_pair\tools\train_uvnet_siamese_gatv2_interface_matching_v7_same_assembly_negative_only.py
+CLASS: UVSiameseCrossInterfaceV2Model
+LINES: 678-805
+==============================================================================================================
+class UVSiameseCrossInterfaceV2Model(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_grid_channels: int,
+        edge_grid_channels: int,
+        hidden_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        interface_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        top_k_interface: int,
+        dropout: float,
+        interface_temperature: float,
+        aux_dim: int = 0,
+        aux_hidden_dim: int = 64,
+        aux_dropout: float = 0.1,
+    ):
+        super().__init__()
+
+        self.encoder = UVNetGATv2Encoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_grid_channels=face_grid_channels,
+            edge_grid_channels=edge_grid_channels,
+            hidden_dim=hidden_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = BidirectionalCrossAttention(
+            hidden_dim=hidden_dim,
+            cross_heads=cross_heads,
+            dropout=dropout,
+        )
+
+        self.interface_matching = LocalInterfaceMatchingV2(
+            hidden_dim=hidden_dim,
+            interface_dim=interface_dim,
+            top_k=top_k_interface,
+            dropout=dropout,
+            temperature=interface_temperature,
+        )
+
+        base_pair_dim = hidden_dim * 4 + interface_dim + 3
+        self.aux_dim = int(aux_dim)
+        self.aux_hidden_dim = int(aux_hidden_dim)
+
+        if self.aux_dim > 0:
+            self.aux_mlp = nn.Sequential(
+                nn.Linear(self.aux_dim, aux_hidden_dim),
+                nn.ReLU(inplace=True),
+                nn.Dropout(aux_dropout),
+                nn.Linear(aux_hidden_dim, aux_hidden_dim),
+                nn.ReLU(inplace=True),
+            )
+            pair_dim = base_pair_dim + aux_hidden_dim
+        else:
+            self.aux_mlp = None
+            pair_dim = base_pair_dim
+
+        self.classifier = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def forward(self, data_a: Batch, data_b: Batch, aux_features: torch.Tensor = None) -> torch.Tensor:
+        h_a, _ = self.encoder(data_a)
+        h_b, _ = self.encoder(data_b)
+
+        num_pairs = int(data_a.num_graphs)
+        h_a_star, h_b_star = self.cross_attention(
+            h_a=h_a,
+            batch_a=data_a.batch,
+            h_b=h_b,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        z_a = global_mean_pool(h_a_star, data_a.batch)
+        z_b = global_mean_pool(h_b_star, data_b.batch)
+
+        interface_emb, interface_score_stats = self.interface_matching(
+            h_a=h_a_star,
+            batch_a=data_a.batch,
+            h_b=h_b_star,
+            batch_b=data_b.batch,
+            num_pairs=num_pairs,
+        )
+
+        pair_rep = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+                interface_emb,
+                interface_score_stats,
+            ],
+            dim=-1,
+        )
+
+        if self.aux_mlp is not None:
+            if aux_features is None:
+                raise ValueError("aux_features must be provided when aux_mlp is enabled.")
+            aux_features = aux_features.float()
+            if aux_features.dim() != 2:
+                raise ValueError(f"Expected aux_features to be 2D, got shape={tuple(aux_features.shape)}")
+            if aux_features.size(1) != self.aux_dim:
+                raise ValueError(
+                    f"Aux feature dimension mismatch: expected={self.aux_dim}, got={aux_features.size(1)}"
+                )
+            aux_emb = self.aux_mlp(aux_features)
+            pair_rep = torch.cat([pair_rep, aux_emb], dim=-1)
+
+        logits = self.classifier(pair_rep).squeeze(-1)
+        return logits
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_gatv2_type_fusion_full.py
+CLASS: FaceGridCNN
+LINES: 362-381
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout2d(dropout),
+            nn.AdaptiveAvgPool2d(1),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_gatv2_type_fusion_full.py
+CLASS: EdgeGridCNN
+LINES: 384-406
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.network = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.AdaptiveAvgPool1d(1),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.shape[0] == 0:
+            return edge_u_grid.new_empty((0, self.hidden_dim))
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.network(x).flatten(1)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_gatv2_type_fusion_full.py
+CLASS: UVNetFeatureFusionGATv2Encoder
+LINES: 409-469
+==============================================================================================================
+class UVNetFeatureFusionGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError("hidden_dim must be divisible by gat_heads.")
+        if hidden_dim % 16 != 0:
+            raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+
+        self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(hidden_dim, dropout)
+        self.face_fusion = nn.Sequential(
+            nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+        )
+        self.edge_fusion = nn.Sequential(
+            nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+        )
+        self.gat_layers = nn.ModuleList(
+            [
+                GATv2Conv(
+                    in_channels=hidden_dim,
+                    out_channels=hidden_dim // gat_heads,
+                    heads=gat_heads,
+                    concat=True,
+                    edge_dim=hidden_dim,
+                    dropout=dropout,
+                    add_self_loops=True,
+                    fill_value="mean",
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_layers = nn.ModuleList(
+            [nn.LayerNorm(hidden_dim) for _ in range(num_layers)]
+        )
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        face_cnn_h = self.face_cnn(data.face_uv_grid)
+        edge_cnn_h = self.edge_cnn(data.edge_u_grid)
+        node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+        edge_h = self.edge_fusion(torch.cat([edge_cnn_h, data.edge_attr], dim=-1))
+
+        for gat, norm in zip(self.gat_layers, self.norm_layers):
+            updated = gat(node_h, data.edge_index, edge_attr=edge_h)
+            node_h = norm(node_h + self.dropout(F.silu(updated)))
+
+        return node_h
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_gatv2_type_fusion_full.py
+CLASS: UVNetFeatureFusionGATv2PairClassifier
+LINES: 472-541
+==============================================================================================================
+class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError("hidden_dim must be divisible by cross_heads.")
+
+        self.encoder = UVNetFeatureFusionGATv2Encoder(
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+            face_feature_dim=face_feature_dim,
+            edge_feature_dim=edge_feature_dim,
+        )
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.cross_norm_a = nn.LayerNorm(hidden_dim)
+        self.cross_norm_b = nn.LayerNorm(hidden_dim)
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim * 2),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+    def forward(self, batch_a: Batch, batch_b: Batch) -> torch.Tensor:
+        nodes_a = self.encoder(batch_a)
+        nodes_b = self.encoder(batch_b)
+        logits: list[torch.Tensor] = []
+
+        for pair_index in range(batch_a.num_graphs):
+            start_a = int(batch_a.ptr[pair_index].item())
+            end_a = int(batch_a.ptr[pair_index + 1].item())
+            start_b = int(batch_b.ptr[pair_index].item())
+            end_b = int(batch_b.ptr[pair_index + 1].item())
+
+            seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+            seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+
+            cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+            cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+            seq_a = self.cross_norm_a(seq_a + cross_a)
+            seq_b = self.cross_norm_b(seq_b + cross_b)
+
+            z_a = seq_a.mean(dim=1).squeeze(0)
+            z_b = seq_b.mean(dim=1).squeeze(0)
+            pair_h = torch.cat(
+                [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+                dim=-1,
+            )
+            logits.append(self.classifier(pair_h).squeeze(-1))
+    
+
+        return torch.stack(logits)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48.py
+CLASS: FaceGridCNN
+LINES: 371-391
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, out_dim: int) -> None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Linear(64, out_dim)
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj.out_features), device=face_uv_grid.device)
+
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        h = self.net(x).flatten(1)
+        return self.proj(h)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48.py
+CLASS: EdgeGridCNN
+LINES: 394-414
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, out_dim: int) -> None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Linear(64, out_dim)
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj.out_features), device=edge_u_grid.device)
+
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        h = self.net(x).flatten(1)
+        return self.proj(h)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48.py
+CLASS: UVNetPaperGATEncoder
+LINES: 417-468
+==============================================================================================================
+class UVNetPaperGATEncoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        hidden_dim: int,
+        num_layers: int,
+        heads: int,
+        dropout: float,
+    ) -> None:
+        super().__init__()
+        self.face_cnn = FaceGridCNN(face_cnn_dim)
+        self.edge_cnn = EdgeGridCNN(edge_cnn_dim)
+
+        self.node_input = nn.Linear(node_base_dim + face_cnn_dim, hidden_dim)
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            self.layers.append(
+                GATv2Conv(
+                    in_channels=hidden_dim,
+                    out_channels=hidden_dim // heads,
+                    heads=heads,
+                    edge_dim=self.edge_input_dim,
+                    dropout=dropout,
+                    add_self_loops=True,
+                )
+            )
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = dropout
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        face_h = self.face_cnn(data.face_uv_grid)
+        x = torch.cat([data.x, face_h], dim=-1)
+        h = self.node_input(x)
+
+        edge_h = self.edge_cnn(data.edge_u_grid)
+        edge_attr = torch.cat([data.edge_attr, edge_h], dim=-1)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr)
+            h = F.relu(h)
+            h = F.dropout(h, p=self.dropout, training=self.training)
+            h = norm(h + residual)
+
+        return h
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48.py
+CLASS: PairClassifier
+LINES: 517-663
+==============================================================================================================
+class PairClassifier(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        hidden_dim: int,
+        num_layers: int,
+        heads: int,
+        cross_heads: int,
+        dropout: float,
+        max_cross_nodes: int,
+        auxiliary_feature_dim: int,
+        auxiliary_hidden_dim: int,
+        auxiliary_mean: torch.Tensor,
+        auxiliary_std: torch.Tensor,
+        use_auxiliary_features: bool = True,
+    ) -> None:
+        super().__init__()
+        self.encoder = UVNetPaperGATEncoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            heads=heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.max_cross_nodes = max_cross_nodes
+        self.use_auxiliary_features = use_auxiliary_features
+
+        self.register_buffer(
+            "auxiliary_mean",
+            auxiliary_mean.float(),
+        )
+        self.register_buffer(
+            "auxiliary_std",
+            auxiliary_std.float().clamp_min(1e-6),
+        )
+
+        self.auxiliary_mlp = nn.Sequential(
+            nn.Linear(
+                auxiliary_feature_dim,
+                auxiliary_hidden_dim,
+            ),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(
+                auxiliary_hidden_dim,
+                auxiliary_hidden_dim,
+            ),
+            nn.ReLU(),
+        )
+
+        pair_dim = hidden_dim * 4
+        classifier_input_dim = pair_dim
+
+        if self.use_auxiliary_features:
+            classifier_input_dim += auxiliary_hidden_dim
+
+        self.classifier = nn.Sequential(
+            nn.Linear(classifier_input_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def encode_graph_batch(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        h = self.encoder(data)
+        h_dense, mask = to_dense_batch(h, data.batch)
+        h_dense, mask = limit_dense_nodes(
+            h_dense=h_dense,
+            mask=mask,
+            max_nodes=self.max_cross_nodes,
+            training=self.training,
+        )
+        return h_dense, mask
+
+    def forward(
+        self,
+        data_a: Batch,
+        data_b: Batch,
+        auxiliary_features: torch.Tensor,
+    ) -> torch.Tensor:
+        h_a, mask_a = self.encode_graph_batch(data_a)
+        h_b, mask_b = self.encode_graph_batch(data_b)
+
+        attn_a, _ = self.cross_attention(
+            query=h_a,
+            key=h_b,
+            value=h_b,
+            key_padding_mask=~mask_b,
+            need_weights=False,
+        )
+        attn_b, _ = self.cross_attention(
+            query=h_b,
+            key=h_a,
+            value=h_a,
+            key_padding_mask=~mask_a,
+            need_weights=False,
+        )
+
+        z_a = masked_mean(attn_a, mask_a)
+        z_b = masked_mean(attn_b, mask_b)
+
+        pair = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+            ],
+            dim=-1,
+        )
+
+        if self.use_auxiliary_features:
+            normalized_auxiliary = (
+                auxiliary_features - self.auxiliary_mean
+            ) / self.auxiliary_std
+            normalized_auxiliary = normalized_auxiliary.clamp(
+                -8.0,
+                8.0,
+            )
+            auxiliary_h = self.auxiliary_mlp(
+                normalized_auxiliary
+            )
+            fused = torch.cat(
+                [pair, auxiliary_h],
+                dim=-1,
+            )
+        else:
+            fused = pair
+
+        logits = self.classifier(fused).squeeze(-1)
+        return logits
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48_before_early_stopping.py
+CLASS: FaceGridCNN
+LINES: 371-391
+==============================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, out_dim: int) -> None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.AdaptiveAvgPool2d((1, 1)),
+        )
+        self.proj = nn.Linear(64, out_dim)
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        if face_uv_grid.numel() == 0:
+            return torch.empty((0, self.proj.out_features), device=face_uv_grid.device)
+
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        h = self.net(x).flatten(1)
+        return self.proj(h)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48_before_early_stopping.py
+CLASS: EdgeGridCNN
+LINES: 394-414
+==============================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, out_dim: int) -> None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.BatchNorm1d(32),
+            nn.ReLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm1d(64),
+            nn.ReLU(),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.proj = nn.Linear(64, out_dim)
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.numel() == 0:
+            return torch.empty((0, self.proj.out_features), device=edge_u_grid.device)
+
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        h = self.net(x).flatten(1)
+        return self.proj(h)
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48_before_early_stopping.py
+CLASS: UVNetPaperGATEncoder
+LINES: 417-468
+==============================================================================================================
+class UVNetPaperGATEncoder(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        hidden_dim: int,
+        num_layers: int,
+        heads: int,
+        dropout: float,
+    ) -> None:
+        super().__init__()
+        self.face_cnn = FaceGridCNN(face_cnn_dim)
+        self.edge_cnn = EdgeGridCNN(edge_cnn_dim)
+
+        self.node_input = nn.Linear(node_base_dim + face_cnn_dim, hidden_dim)
+        self.edge_input_dim = edge_base_dim + edge_cnn_dim
+
+        self.layers = nn.ModuleList()
+        self.norms = nn.ModuleList()
+        for _ in range(num_layers):
+            self.layers.append(
+                GATv2Conv(
+                    in_channels=hidden_dim,
+                    out_channels=hidden_dim // heads,
+                    heads=heads,
+                    edge_dim=self.edge_input_dim,
+                    dropout=dropout,
+                    add_self_loops=True,
+                )
+            )
+            self.norms.append(nn.LayerNorm(hidden_dim))
+
+        self.dropout = dropout
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        face_h = self.face_cnn(data.face_uv_grid)
+        x = torch.cat([data.x, face_h], dim=-1)
+        h = self.node_input(x)
+
+        edge_h = self.edge_cnn(data.edge_u_grid)
+        edge_attr = torch.cat([data.edge_attr, edge_h], dim=-1)
+
+        for conv, norm in zip(self.layers, self.norms):
+            residual = h
+            h = conv(h, data.edge_index, edge_attr)
+            h = F.relu(h)
+            h = F.dropout(h, p=self.dropout, training=self.training)
+            h = norm(h + residual)
+
+        return h
+
+==============================================================================================================
+FILE: D:\soyoung\CAD_INTERFACE_PAIR\gnn\train_uvnet_paper_pair_classifier_intrinsic_aux48_before_early_stopping.py
+CLASS: PairClassifier
+LINES: 517-663
+==============================================================================================================
+class PairClassifier(nn.Module):
+    def __init__(
+        self,
+        node_base_dim: int,
+        edge_base_dim: int,
+        face_cnn_dim: int,
+        edge_cnn_dim: int,
+        hidden_dim: int,
+        num_layers: int,
+        heads: int,
+        cross_heads: int,
+        dropout: float,
+        max_cross_nodes: int,
+        auxiliary_feature_dim: int,
+        auxiliary_hidden_dim: int,
+        auxiliary_mean: torch.Tensor,
+        auxiliary_std: torch.Tensor,
+        use_auxiliary_features: bool = True,
+    ) -> None:
+        super().__init__()
+        self.encoder = UVNetPaperGATEncoder(
+            node_base_dim=node_base_dim,
+            edge_base_dim=edge_base_dim,
+            face_cnn_dim=face_cnn_dim,
+            edge_cnn_dim=edge_cnn_dim,
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            heads=heads,
+            dropout=dropout,
+        )
+
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.max_cross_nodes = max_cross_nodes
+        self.use_auxiliary_features = use_auxiliary_features
+
+        self.register_buffer(
+            "auxiliary_mean",
+            auxiliary_mean.float(),
+        )
+        self.register_buffer(
+            "auxiliary_std",
+            auxiliary_std.float().clamp_min(1e-6),
+        )
+
+        self.auxiliary_mlp = nn.Sequential(
+            nn.Linear(
+                auxiliary_feature_dim,
+                auxiliary_hidden_dim,
+            ),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(
+                auxiliary_hidden_dim,
+                auxiliary_hidden_dim,
+            ),
+            nn.ReLU(),
+        )
+
+        pair_dim = hidden_dim * 4
+        classifier_input_dim = pair_dim
+
+        if self.use_auxiliary_features:
+            classifier_input_dim += auxiliary_hidden_dim
+
+        self.classifier = nn.Sequential(
+            nn.Linear(classifier_input_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def encode_graph_batch(self, data: Batch) -> Tuple[torch.Tensor, torch.Tensor]:
+        h = self.encoder(data)
+        h_dense, mask = to_dense_batch(h, data.batch)
+        h_dense, mask = limit_dense_nodes(
+            h_dense=h_dense,
+            mask=mask,
+            max_nodes=self.max_cross_nodes,
+            training=self.training,
+        )
+        return h_dense, mask
+
+    def forward(
+        self,
+        data_a: Batch,
+        data_b: Batch,
+        auxiliary_features: torch.Tensor,
+    ) -> torch.Tensor:
+        h_a, mask_a = self.encode_graph_batch(data_a)
+        h_b, mask_b = self.encode_graph_batch(data_b)
+
+        attn_a, _ = self.cross_attention(
+            query=h_a,
+            key=h_b,
+            value=h_b,
+            key_padding_mask=~mask_b,
+            need_weights=False,
+        )
+        attn_b, _ = self.cross_attention(
+            query=h_b,
+            key=h_a,
+            value=h_a,
+            key_padding_mask=~mask_a,
+            need_weights=False,
+        )
+
+        z_a = masked_mean(attn_a, mask_a)
+        z_b = masked_mean(attn_b, mask_b)
+
+        pair = torch.cat(
+            [
+                z_a,
+                z_b,
+                torch.abs(z_a - z_b),
+                z_a * z_b,
+            ],
+            dim=-1,
+        )
+
+        if self.use_auxiliary_features:
+            normalized_auxiliary = (
+                auxiliary_features - self.auxiliary_mean
+            ) / self.auxiliary_std
+            normalized_auxiliary = normalized_auxiliary.clamp(
+                -8.0,
+                8.0,
+            )
+            auxiliary_h = self.auxiliary_mlp(
+                normalized_auxiliary
+            )
+            fused = torch.cat(
+                [pair, auxiliary_h],
+                dim=-1,
+            )
+        else:
+            fused = pair
+
+        logits = self.classifier(fused).squeeze(-1)
+        return logits
+

@@ -1,0 +1,12 @@
+{
+  "body_column": null,
+  "graph_path_column": "graph_path",
+  "copy_policy": "all_manifest_graphs",
+  "required_bodies": 22664,
+  "required_body_hits_in_manifest": 0,
+  "manifest_rows_copied": 23029,
+  "graph_files_copied": 23029,
+  "missing_graph_count": 0,
+  "missing_graph_examples": [],
+  "relative_manifest": "D:\\soyoung\\CAD_INTERFACE_PAIR\\portable_baseline_60_82_safe_package\\data\\manifest\\graph_manifest_relative.csv"
+}

@@ -1,0 +1,1543 @@
+====================================================================================================
+MATCH LINE: 2
+====================================================================================================
+       1: 
+>>     2: # 이 스크립트는 UV-Net 모델의 훈련을 위한 주요 실행 파일입니다. 이 스크립트는 그래프 데이터와 페어 JSON 파일을 로드하여 모델을 훈련하고 평가하는 전체 파이프라인을 구현합니다. 사용자는 --train_pairs, --val_pairs, --test_pairs 인자를 통해 각 데이터 분할에 대한 페어 JSON 파일을 지정해야 합니다. 또한 --graph_manifest_csv 인자를 통해 그래프 .pt 파일의 경로가 포함된 CSV 매니페스트를 제공해야 합니다. 스크립트는 GraphStore 클래스를 사용하여 그래프 데이터를 효율적으로 로드하고 캐싱하며, PairDataset과 TripletPairDataset 클래스를 사용하여 페어 데이터를 처리합니다. PureUVNetGATv2PairClassifier 모델은 페어 간의 관계를 학습하기 위해 GATv2Conv 레이어와 교차 주의 메커니즘을 활용합니다. 훈련 루프에서는 Binary Cross-Entropy Loss와 Triplet Loss를 모두 사용하여 모델을 최적화하며, 평가 단계에서는 AUC 및 기타 분류 지표를 계산하여 모델 성능을 측정합니다. 최종적으로 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공합니다.  
+       3: # 예시 사용법:
+       4: # python train_pure_uvnet_gatv2_triplet.py --train_pairs path/to/train_pairs.json --val_pairs path/to/val_pairs.json --test_pairs path/to/test_pairs.json --graph_manifest_csv path/to/graph_manifest.csv --output_dir path/to/output --epochs 20 --batch_size 16 --hidden_dim 128 --num_layers 3 --gat_heads 4 --cross_heads 4 --dropout 0.1 --learning_rate 1e-4 --weight_decay 1e-5 --seed 42        
+       5: 
+       6: # 참고: 이 스크립트는 PyTorch 및 PyTorch Geometric 라이브러리를 사용하여 그래프 신경망 모델을 구현합니다. 또한 NumPy와 scikit-learn과 같은 라이브러리를 사용하여 데이터 처리 및 평가 지표 계산을 수행합니다. 이 스크립트는 GPU 가속을 활용하여 모델 훈련을 가속화할 수 있으며, 다양한 하이퍼파라미터를 조정하여 모델 성능을 최적화할 수 있습니다. 훈련된 모델은 검증 및 테스트 데이터에 대한 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공하며, 사용자 정의 데이터셋과 모델 구성을 지원합니다.   
+       7: # 최근 편집된 파일: inspect_pure_uvnet_inputs.py, patch_add_exact_train_metrics.py  
+       8: # 주의: 이 스크립트는 patch_add_exact_train_metrics.py에서 훈련 루프에 대한 패치를 적용하여 정확한 훈련 메트릭을 기록하도록 수정되었습니다. 패치는 훈련 데이터에 대한 결정론적 평가 DataLoader를 생성하고, 매 epoch마다 모델.eval() 모드에서 전체 훈련 분할을 평가하며, 훈련 정확도, 정밀도, 재현율, 특이성, F1 점수, AUC 및 혼동 행렬 카운트를 저장합니다. 또한 최적 체크포인트를 0.5 및 검증에서 선택된 임계값으로 훈련 분할에서 평가합니다. 패치는 예상 코드 블록이 발견되지 않을 경우 대상 파일을 변경하지 않고 중단됩니다. 이 패치는 UV-Net 모델의 훈련 메트릭을 보다 정확하게 기록하여 모델 성능을 더 잘 이해하고 개선할 수 있도록 합니다.    
+       9: 
+      10: 
+      11: 
+      12: from __future__ import annotations
+      13: 
+      14: import argparse
+
+====================================================================================================
+MATCH LINE: 30
+====================================================================================================
+      22: from pathlib import Path
+      23: from typing import Any
+      24: 
+      25: import numpy as np
+      26: import torch
+      27: import torch.nn as nn
+      28: import torch.nn.functional as F
+      29: from torch_geometric.data import Batch, Data
+>>    30: from torch_geometric.nn import GATv2Conv
+      31: from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
+      32: from tqdm import tqdm
+      33: 
+      34: 
+      35: def set_seed(seed: int) -> None:
+      36:     random.seed(seed)
+      37:     np.random.seed(seed)
+      38:     torch.manual_seed(seed)
+      39:     torch.cuda.manual_seed_all(seed)
+      40: 
+      41: 
+      42: def load_json(path: Path) -> Any:
+
+====================================================================================================
+MATCH LINE: 115
+====================================================================================================
+     107:     if not index:
+     108:         raise RuntimeError("No valid graph paths were indexed.")
+     109: 
+     110:     return index
+     111: 
+     112: 
+     113: @dataclass
+     114: class RawGraph:
+>>   115:     face_uv_grid: torch.Tensor
+     116:     edge_u_grid: torch.Tensor
+     117:     edge_index: torch.Tensor
+     118:     face_features: torch.Tensor
+     119:     edge_features: torch.Tensor
+     120: 
+     121: 
+     122: class GraphStore:
+     123:     def __init__(
+     124:         self,
+     125:         graph_index: dict[str, GraphRecord],
+     126:         cache_size: int,
+     127:     ) -> None:
+
+====================================================================================================
+MATCH LINE: 116
+====================================================================================================
+     108:         raise RuntimeError("No valid graph paths were indexed.")
+     109: 
+     110:     return index
+     111: 
+     112: 
+     113: @dataclass
+     114: class RawGraph:
+     115:     face_uv_grid: torch.Tensor
+>>   116:     edge_u_grid: torch.Tensor
+     117:     edge_index: torch.Tensor
+     118:     face_features: torch.Tensor
+     119:     edge_features: torch.Tensor
+     120: 
+     121: 
+     122: class GraphStore:
+     123:     def __init__(
+     124:         self,
+     125:         graph_index: dict[str, GraphRecord],
+     126:         cache_size: int,
+     127:     ) -> None:
+     128:         self.graph_index = graph_index
+
+====================================================================================================
+MATCH LINE: 143
+====================================================================================================
+     135:             self.cache.move_to_end(body_id)
+     136:             return cached
+     137: 
+     138:         record = self.graph_index.get(body_id)
+     139:         if record is None:
+     140:             raise KeyError(f"Graph not found for body_id={body_id}")
+     141: 
+     142:         graph = torch.load(record.path, map_location="cpu", weights_only=False)
+>>   143:         face_uv_grid = graph.face_uv_grid.detach().float().contiguous()
+     144:         edge_u_grid = graph.edge_u_grid.detach().float().contiguous()
+     145:         edge_index = graph.edge_index.detach().long().contiguous()
+     146:         face_features = graph.x.detach().float().contiguous()
+     147:         edge_features = graph.edge_attr.detach().float().contiguous()
+     148: 
+     149:         if face_uv_grid.ndim != 4 or tuple(face_uv_grid.shape[1:]) != (10, 10, 7):
+     150:             raise ValueError(f"Invalid face grid for {body_id}: {tuple(face_uv_grid.shape)}")
+     151:         if edge_u_grid.ndim != 3 or tuple(edge_u_grid.shape[1:]) != (10, 6):
+     152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+
+====================================================================================================
+MATCH LINE: 144
+====================================================================================================
+     136:             return cached
+     137: 
+     138:         record = self.graph_index.get(body_id)
+     139:         if record is None:
+     140:             raise KeyError(f"Graph not found for body_id={body_id}")
+     141: 
+     142:         graph = torch.load(record.path, map_location="cpu", weights_only=False)
+     143:         face_uv_grid = graph.face_uv_grid.detach().float().contiguous()
+>>   144:         edge_u_grid = graph.edge_u_grid.detach().float().contiguous()
+     145:         edge_index = graph.edge_index.detach().long().contiguous()
+     146:         face_features = graph.x.detach().float().contiguous()
+     147:         edge_features = graph.edge_attr.detach().float().contiguous()
+     148: 
+     149:         if face_uv_grid.ndim != 4 or tuple(face_uv_grid.shape[1:]) != (10, 10, 7):
+     150:             raise ValueError(f"Invalid face grid for {body_id}: {tuple(face_uv_grid.shape)}")
+     151:         if edge_u_grid.ndim != 3 or tuple(edge_u_grid.shape[1:]) != (10, 6):
+     152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+
+====================================================================================================
+MATCH LINE: 149
+====================================================================================================
+     141: 
+     142:         graph = torch.load(record.path, map_location="cpu", weights_only=False)
+     143:         face_uv_grid = graph.face_uv_grid.detach().float().contiguous()
+     144:         edge_u_grid = graph.edge_u_grid.detach().float().contiguous()
+     145:         edge_index = graph.edge_index.detach().long().contiguous()
+     146:         face_features = graph.x.detach().float().contiguous()
+     147:         edge_features = graph.edge_attr.detach().float().contiguous()
+     148: 
+>>   149:         if face_uv_grid.ndim != 4 or tuple(face_uv_grid.shape[1:]) != (10, 10, 7):
+     150:             raise ValueError(f"Invalid face grid for {body_id}: {tuple(face_uv_grid.shape)}")
+     151:         if edge_u_grid.ndim != 3 or tuple(edge_u_grid.shape[1:]) != (10, 6):
+     152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+     157:                 f"Edge count mismatch for {body_id}: "
+     158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+
+====================================================================================================
+MATCH LINE: 150
+====================================================================================================
+     142:         graph = torch.load(record.path, map_location="cpu", weights_only=False)
+     143:         face_uv_grid = graph.face_uv_grid.detach().float().contiguous()
+     144:         edge_u_grid = graph.edge_u_grid.detach().float().contiguous()
+     145:         edge_index = graph.edge_index.detach().long().contiguous()
+     146:         face_features = graph.x.detach().float().contiguous()
+     147:         edge_features = graph.edge_attr.detach().float().contiguous()
+     148: 
+     149:         if face_uv_grid.ndim != 4 or tuple(face_uv_grid.shape[1:]) != (10, 10, 7):
+>>   150:             raise ValueError(f"Invalid face grid for {body_id}: {tuple(face_uv_grid.shape)}")
+     151:         if edge_u_grid.ndim != 3 or tuple(edge_u_grid.shape[1:]) != (10, 6):
+     152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+     157:                 f"Edge count mismatch for {body_id}: "
+     158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+
+====================================================================================================
+MATCH LINE: 151
+====================================================================================================
+     143:         face_uv_grid = graph.face_uv_grid.detach().float().contiguous()
+     144:         edge_u_grid = graph.edge_u_grid.detach().float().contiguous()
+     145:         edge_index = graph.edge_index.detach().long().contiguous()
+     146:         face_features = graph.x.detach().float().contiguous()
+     147:         edge_features = graph.edge_attr.detach().float().contiguous()
+     148: 
+     149:         if face_uv_grid.ndim != 4 or tuple(face_uv_grid.shape[1:]) != (10, 10, 7):
+     150:             raise ValueError(f"Invalid face grid for {body_id}: {tuple(face_uv_grid.shape)}")
+>>   151:         if edge_u_grid.ndim != 3 or tuple(edge_u_grid.shape[1:]) != (10, 6):
+     152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+     157:                 f"Edge count mismatch for {body_id}: "
+     158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+     163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+
+====================================================================================================
+MATCH LINE: 152
+====================================================================================================
+     144:         edge_u_grid = graph.edge_u_grid.detach().float().contiguous()
+     145:         edge_index = graph.edge_index.detach().long().contiguous()
+     146:         face_features = graph.x.detach().float().contiguous()
+     147:         edge_features = graph.edge_attr.detach().float().contiguous()
+     148: 
+     149:         if face_uv_grid.ndim != 4 or tuple(face_uv_grid.shape[1:]) != (10, 10, 7):
+     150:             raise ValueError(f"Invalid face grid for {body_id}: {tuple(face_uv_grid.shape)}")
+     151:         if edge_u_grid.ndim != 3 or tuple(edge_u_grid.shape[1:]) != (10, 6):
+>>   152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+     157:                 f"Edge count mismatch for {body_id}: "
+     158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+     163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+     164:             )
+
+====================================================================================================
+MATCH LINE: 155
+====================================================================================================
+     147:         edge_features = graph.edge_attr.detach().float().contiguous()
+     148: 
+     149:         if face_uv_grid.ndim != 4 or tuple(face_uv_grid.shape[1:]) != (10, 10, 7):
+     150:             raise ValueError(f"Invalid face grid for {body_id}: {tuple(face_uv_grid.shape)}")
+     151:         if edge_u_grid.ndim != 3 or tuple(edge_u_grid.shape[1:]) != (10, 6):
+     152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+>>   155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+     157:                 f"Edge count mismatch for {body_id}: "
+     158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+     163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+     164:             )
+     165:         if edge_features.ndim != 2 or edge_features.shape[0] != edge_u_grid.shape[0]:
+     166:             raise ValueError(
+     167:                 f"Edge feature mismatch for {body_id}: "
+
+====================================================================================================
+MATCH LINE: 158
+====================================================================================================
+     150:             raise ValueError(f"Invalid face grid for {body_id}: {tuple(face_uv_grid.shape)}")
+     151:         if edge_u_grid.ndim != 3 or tuple(edge_u_grid.shape[1:]) != (10, 6):
+     152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+     157:                 f"Edge count mismatch for {body_id}: "
+>>   158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+     163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+     164:             )
+     165:         if edge_features.ndim != 2 or edge_features.shape[0] != edge_u_grid.shape[0]:
+     166:             raise ValueError(
+     167:                 f"Edge feature mismatch for {body_id}: "
+     168:                 f"edge_attr={tuple(edge_features.shape)}, edges={edge_u_grid.shape[0]}"
+     169:             )
+     170:         if not torch.isfinite(face_uv_grid).all():
+
+====================================================================================================
+MATCH LINE: 160
+====================================================================================================
+     152:             raise ValueError(f"Invalid edge grid for {body_id}: {tuple(edge_u_grid.shape)}")
+     153:         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
+     154:             raise ValueError(f"Invalid edge index for {body_id}: {tuple(edge_index.shape)}")
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+     157:                 f"Edge count mismatch for {body_id}: "
+     158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+>>   160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+     163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+     164:             )
+     165:         if edge_features.ndim != 2 or edge_features.shape[0] != edge_u_grid.shape[0]:
+     166:             raise ValueError(
+     167:                 f"Edge feature mismatch for {body_id}: "
+     168:                 f"edge_attr={tuple(edge_features.shape)}, edges={edge_u_grid.shape[0]}"
+     169:             )
+     170:         if not torch.isfinite(face_uv_grid).all():
+     171:             raise ValueError(f"Non-finite face grid for {body_id}")
+     172:         if not torch.isfinite(edge_u_grid).all():
+
+====================================================================================================
+MATCH LINE: 163
+====================================================================================================
+     155:         if edge_index.shape[1] != edge_u_grid.shape[0]:
+     156:             raise ValueError(
+     157:                 f"Edge count mismatch for {body_id}: "
+     158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+>>   163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+     164:             )
+     165:         if edge_features.ndim != 2 or edge_features.shape[0] != edge_u_grid.shape[0]:
+     166:             raise ValueError(
+     167:                 f"Edge feature mismatch for {body_id}: "
+     168:                 f"edge_attr={tuple(edge_features.shape)}, edges={edge_u_grid.shape[0]}"
+     169:             )
+     170:         if not torch.isfinite(face_uv_grid).all():
+     171:             raise ValueError(f"Non-finite face grid for {body_id}")
+     172:         if not torch.isfinite(edge_u_grid).all():
+     173:             raise ValueError(f"Non-finite edge grid for {body_id}")
+     174:         if not torch.isfinite(face_features).all():
+     175:             raise ValueError(f"Non-finite face features for {body_id}")
+
+====================================================================================================
+MATCH LINE: 165
+====================================================================================================
+     157:                 f"Edge count mismatch for {body_id}: "
+     158:                 f"edge_index={edge_index.shape[1]}, edge_grid={edge_u_grid.shape[0]}"
+     159:             )
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+     163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+     164:             )
+>>   165:         if edge_features.ndim != 2 or edge_features.shape[0] != edge_u_grid.shape[0]:
+     166:             raise ValueError(
+     167:                 f"Edge feature mismatch for {body_id}: "
+     168:                 f"edge_attr={tuple(edge_features.shape)}, edges={edge_u_grid.shape[0]}"
+     169:             )
+     170:         if not torch.isfinite(face_uv_grid).all():
+     171:             raise ValueError(f"Non-finite face grid for {body_id}")
+     172:         if not torch.isfinite(edge_u_grid).all():
+     173:             raise ValueError(f"Non-finite edge grid for {body_id}")
+     174:         if not torch.isfinite(face_features).all():
+     175:             raise ValueError(f"Non-finite face features for {body_id}")
+     176:         if not torch.isfinite(edge_features).all():
+     177:             raise ValueError(f"Non-finite edge features for {body_id}")
+
+====================================================================================================
+MATCH LINE: 168
+====================================================================================================
+     160:         if face_features.ndim != 2 or face_features.shape[0] != face_uv_grid.shape[0]:
+     161:             raise ValueError(
+     162:                 f"Face feature mismatch for {body_id}: "
+     163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+     164:             )
+     165:         if edge_features.ndim != 2 or edge_features.shape[0] != edge_u_grid.shape[0]:
+     166:             raise ValueError(
+     167:                 f"Edge feature mismatch for {body_id}: "
+>>   168:                 f"edge_attr={tuple(edge_features.shape)}, edges={edge_u_grid.shape[0]}"
+     169:             )
+     170:         if not torch.isfinite(face_uv_grid).all():
+     171:             raise ValueError(f"Non-finite face grid for {body_id}")
+     172:         if not torch.isfinite(edge_u_grid).all():
+     173:             raise ValueError(f"Non-finite edge grid for {body_id}")
+     174:         if not torch.isfinite(face_features).all():
+     175:             raise ValueError(f"Non-finite face features for {body_id}")
+     176:         if not torch.isfinite(edge_features).all():
+     177:             raise ValueError(f"Non-finite edge features for {body_id}")
+     178: 
+     179:         raw = RawGraph(
+     180:             face_uv_grid=face_uv_grid,
+
+====================================================================================================
+MATCH LINE: 170
+====================================================================================================
+     162:                 f"Face feature mismatch for {body_id}: "
+     163:                 f"x={tuple(face_features.shape)}, faces={face_uv_grid.shape[0]}"
+     164:             )
+     165:         if edge_features.ndim != 2 or edge_features.shape[0] != edge_u_grid.shape[0]:
+     166:             raise ValueError(
+     167:                 f"Edge feature mismatch for {body_id}: "
+     168:                 f"edge_attr={tuple(edge_features.shape)}, edges={edge_u_grid.shape[0]}"
+     169:             )
+>>   170:         if not torch.isfinite(face_uv_grid).all():
+     171:             raise ValueError(f"Non-finite face grid for {body_id}")
+     172:         if not torch.isfinite(edge_u_grid).all():
+     173:             raise ValueError(f"Non-finite edge grid for {body_id}")
+     174:         if not torch.isfinite(face_features).all():
+     175:             raise ValueError(f"Non-finite face features for {body_id}")
+     176:         if not torch.isfinite(edge_features).all():
+     177:             raise ValueError(f"Non-finite edge features for {body_id}")
+     178: 
+     179:         raw = RawGraph(
+     180:             face_uv_grid=face_uv_grid,
+     181:             edge_u_grid=edge_u_grid,
+     182:             edge_index=edge_index,
+
+====================================================================================================
+MATCH LINE: 172
+====================================================================================================
+     164:             )
+     165:         if edge_features.ndim != 2 or edge_features.shape[0] != edge_u_grid.shape[0]:
+     166:             raise ValueError(
+     167:                 f"Edge feature mismatch for {body_id}: "
+     168:                 f"edge_attr={tuple(edge_features.shape)}, edges={edge_u_grid.shape[0]}"
+     169:             )
+     170:         if not torch.isfinite(face_uv_grid).all():
+     171:             raise ValueError(f"Non-finite face grid for {body_id}")
+>>   172:         if not torch.isfinite(edge_u_grid).all():
+     173:             raise ValueError(f"Non-finite edge grid for {body_id}")
+     174:         if not torch.isfinite(face_features).all():
+     175:             raise ValueError(f"Non-finite face features for {body_id}")
+     176:         if not torch.isfinite(edge_features).all():
+     177:             raise ValueError(f"Non-finite edge features for {body_id}")
+     178: 
+     179:         raw = RawGraph(
+     180:             face_uv_grid=face_uv_grid,
+     181:             edge_u_grid=edge_u_grid,
+     182:             edge_index=edge_index,
+     183:             face_features=face_features,
+     184:             edge_features=edge_features,
+
+====================================================================================================
+MATCH LINE: 180
+====================================================================================================
+     172:         if not torch.isfinite(edge_u_grid).all():
+     173:             raise ValueError(f"Non-finite edge grid for {body_id}")
+     174:         if not torch.isfinite(face_features).all():
+     175:             raise ValueError(f"Non-finite face features for {body_id}")
+     176:         if not torch.isfinite(edge_features).all():
+     177:             raise ValueError(f"Non-finite edge features for {body_id}")
+     178: 
+     179:         raw = RawGraph(
+>>   180:             face_uv_grid=face_uv_grid,
+     181:             edge_u_grid=edge_u_grid,
+     182:             edge_index=edge_index,
+     183:             face_features=face_features,
+     184:             edge_features=edge_features,
+     185:         )
+     186: 
+     187:         if self.cache_size > 0:
+     188:             self.cache[body_id] = raw
+     189:             self.cache.move_to_end(body_id)
+     190:             while len(self.cache) > self.cache_size:
+     191:                 self.cache.popitem(last=False)
+     192: 
+
+====================================================================================================
+MATCH LINE: 181
+====================================================================================================
+     173:             raise ValueError(f"Non-finite edge grid for {body_id}")
+     174:         if not torch.isfinite(face_features).all():
+     175:             raise ValueError(f"Non-finite face features for {body_id}")
+     176:         if not torch.isfinite(edge_features).all():
+     177:             raise ValueError(f"Non-finite edge features for {body_id}")
+     178: 
+     179:         raw = RawGraph(
+     180:             face_uv_grid=face_uv_grid,
+>>   181:             edge_u_grid=edge_u_grid,
+     182:             edge_index=edge_index,
+     183:             face_features=face_features,
+     184:             edge_features=edge_features,
+     185:         )
+     186: 
+     187:         if self.cache_size > 0:
+     188:             self.cache[body_id] = raw
+     189:             self.cache.move_to_end(body_id)
+     190:             while len(self.cache) > self.cache_size:
+     191:                 self.cache.popitem(last=False)
+     192: 
+     193:         return raw
+
+====================================================================================================
+MATCH LINE: 201
+====================================================================================================
+     193:         return raw
+     194: 
+     195: 
+     196: def joint_bbox_normalize(
+     197:     graph_a: RawGraph,
+     198:     graph_b: RawGraph,
+     199: ) -> tuple[Data, Data]:
+     200:     point_sets = [
+>>   201:         graph_a.face_uv_grid[..., 0:3].reshape(-1, 3),
+     202:         graph_b.face_uv_grid[..., 0:3].reshape(-1, 3),
+     203:     ]
+     204: 
+     205:     if graph_a.edge_u_grid.numel() > 0:
+     206:         point_sets.append(graph_a.edge_u_grid[..., 0:3].reshape(-1, 3))
+     207:     if graph_b.edge_u_grid.numel() > 0:
+     208:         point_sets.append(graph_b.edge_u_grid[..., 0:3].reshape(-1, 3))
+     209: 
+     210:     all_points = torch.cat(point_sets, dim=0)
+     211:     finite_points = all_points[torch.isfinite(all_points).all(dim=1)]
+     212: 
+     213:     if finite_points.numel() == 0:
+
+====================================================================================================
+MATCH LINE: 202
+====================================================================================================
+     194: 
+     195: 
+     196: def joint_bbox_normalize(
+     197:     graph_a: RawGraph,
+     198:     graph_b: RawGraph,
+     199: ) -> tuple[Data, Data]:
+     200:     point_sets = [
+     201:         graph_a.face_uv_grid[..., 0:3].reshape(-1, 3),
+>>   202:         graph_b.face_uv_grid[..., 0:3].reshape(-1, 3),
+     203:     ]
+     204: 
+     205:     if graph_a.edge_u_grid.numel() > 0:
+     206:         point_sets.append(graph_a.edge_u_grid[..., 0:3].reshape(-1, 3))
+     207:     if graph_b.edge_u_grid.numel() > 0:
+     208:         point_sets.append(graph_b.edge_u_grid[..., 0:3].reshape(-1, 3))
+     209: 
+     210:     all_points = torch.cat(point_sets, dim=0)
+     211:     finite_points = all_points[torch.isfinite(all_points).all(dim=1)]
+     212: 
+     213:     if finite_points.numel() == 0:
+     214:         raise ValueError("No finite points found for pair-level normalization.")
+
+====================================================================================================
+MATCH LINE: 205
+====================================================================================================
+     197:     graph_a: RawGraph,
+     198:     graph_b: RawGraph,
+     199: ) -> tuple[Data, Data]:
+     200:     point_sets = [
+     201:         graph_a.face_uv_grid[..., 0:3].reshape(-1, 3),
+     202:         graph_b.face_uv_grid[..., 0:3].reshape(-1, 3),
+     203:     ]
+     204: 
+>>   205:     if graph_a.edge_u_grid.numel() > 0:
+     206:         point_sets.append(graph_a.edge_u_grid[..., 0:3].reshape(-1, 3))
+     207:     if graph_b.edge_u_grid.numel() > 0:
+     208:         point_sets.append(graph_b.edge_u_grid[..., 0:3].reshape(-1, 3))
+     209: 
+     210:     all_points = torch.cat(point_sets, dim=0)
+     211:     finite_points = all_points[torch.isfinite(all_points).all(dim=1)]
+     212: 
+     213:     if finite_points.numel() == 0:
+     214:         raise ValueError("No finite points found for pair-level normalization.")
+     215: 
+     216:     bbox_min = finite_points.min(dim=0).values
+     217:     bbox_max = finite_points.max(dim=0).values
+
+====================================================================================================
+MATCH LINE: 206
+====================================================================================================
+     198:     graph_b: RawGraph,
+     199: ) -> tuple[Data, Data]:
+     200:     point_sets = [
+     201:         graph_a.face_uv_grid[..., 0:3].reshape(-1, 3),
+     202:         graph_b.face_uv_grid[..., 0:3].reshape(-1, 3),
+     203:     ]
+     204: 
+     205:     if graph_a.edge_u_grid.numel() > 0:
+>>   206:         point_sets.append(graph_a.edge_u_grid[..., 0:3].reshape(-1, 3))
+     207:     if graph_b.edge_u_grid.numel() > 0:
+     208:         point_sets.append(graph_b.edge_u_grid[..., 0:3].reshape(-1, 3))
+     209: 
+     210:     all_points = torch.cat(point_sets, dim=0)
+     211:     finite_points = all_points[torch.isfinite(all_points).all(dim=1)]
+     212: 
+     213:     if finite_points.numel() == 0:
+     214:         raise ValueError("No finite points found for pair-level normalization.")
+     215: 
+     216:     bbox_min = finite_points.min(dim=0).values
+     217:     bbox_max = finite_points.max(dim=0).values
+     218:     center = (bbox_min + bbox_max) * 0.5
+
+====================================================================================================
+MATCH LINE: 207
+====================================================================================================
+     199: ) -> tuple[Data, Data]:
+     200:     point_sets = [
+     201:         graph_a.face_uv_grid[..., 0:3].reshape(-1, 3),
+     202:         graph_b.face_uv_grid[..., 0:3].reshape(-1, 3),
+     203:     ]
+     204: 
+     205:     if graph_a.edge_u_grid.numel() > 0:
+     206:         point_sets.append(graph_a.edge_u_grid[..., 0:3].reshape(-1, 3))
+>>   207:     if graph_b.edge_u_grid.numel() > 0:
+     208:         point_sets.append(graph_b.edge_u_grid[..., 0:3].reshape(-1, 3))
+     209: 
+     210:     all_points = torch.cat(point_sets, dim=0)
+     211:     finite_points = all_points[torch.isfinite(all_points).all(dim=1)]
+     212: 
+     213:     if finite_points.numel() == 0:
+     214:         raise ValueError("No finite points found for pair-level normalization.")
+     215: 
+     216:     bbox_min = finite_points.min(dim=0).values
+     217:     bbox_max = finite_points.max(dim=0).values
+     218:     center = (bbox_min + bbox_max) * 0.5
+     219:     scale = ((bbox_max - bbox_min).max() * 0.5).clamp_min(1e-6)
+
+====================================================================================================
+MATCH LINE: 208
+====================================================================================================
+     200:     point_sets = [
+     201:         graph_a.face_uv_grid[..., 0:3].reshape(-1, 3),
+     202:         graph_b.face_uv_grid[..., 0:3].reshape(-1, 3),
+     203:     ]
+     204: 
+     205:     if graph_a.edge_u_grid.numel() > 0:
+     206:         point_sets.append(graph_a.edge_u_grid[..., 0:3].reshape(-1, 3))
+     207:     if graph_b.edge_u_grid.numel() > 0:
+>>   208:         point_sets.append(graph_b.edge_u_grid[..., 0:3].reshape(-1, 3))
+     209: 
+     210:     all_points = torch.cat(point_sets, dim=0)
+     211:     finite_points = all_points[torch.isfinite(all_points).all(dim=1)]
+     212: 
+     213:     if finite_points.numel() == 0:
+     214:         raise ValueError("No finite points found for pair-level normalization.")
+     215: 
+     216:     bbox_min = finite_points.min(dim=0).values
+     217:     bbox_max = finite_points.max(dim=0).values
+     218:     center = (bbox_min + bbox_max) * 0.5
+     219:     scale = ((bbox_max - bbox_min).max() * 0.5).clamp_min(1e-6)
+     220: 
+
+====================================================================================================
+MATCH LINE: 210
+====================================================================================================
+     202:         graph_b.face_uv_grid[..., 0:3].reshape(-1, 3),
+     203:     ]
+     204: 
+     205:     if graph_a.edge_u_grid.numel() > 0:
+     206:         point_sets.append(graph_a.edge_u_grid[..., 0:3].reshape(-1, 3))
+     207:     if graph_b.edge_u_grid.numel() > 0:
+     208:         point_sets.append(graph_b.edge_u_grid[..., 0:3].reshape(-1, 3))
+     209: 
+>>   210:     all_points = torch.cat(point_sets, dim=0)
+     211:     finite_points = all_points[torch.isfinite(all_points).all(dim=1)]
+     212: 
+     213:     if finite_points.numel() == 0:
+     214:         raise ValueError("No finite points found for pair-level normalization.")
+     215: 
+     216:     bbox_min = finite_points.min(dim=0).values
+     217:     bbox_max = finite_points.max(dim=0).values
+     218:     center = (bbox_min + bbox_max) * 0.5
+     219:     scale = ((bbox_max - bbox_min).max() * 0.5).clamp_min(1e-6)
+     220: 
+     221:     def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+     222:         scalar_count = 20
+
+====================================================================================================
+MATCH LINE: 236
+====================================================================================================
+     228:     def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+     229:         scalar_count = 17
+     230:         one_hot_dim = features.shape[1] - scalar_count * 2
+     231:         if one_hot_dim <= 0:
+     232:             raise ValueError(f"Invalid edge feature dimension: {features.shape[1]}")
+     233:         return features[:, :one_hot_dim].clone()
+     234: 
+     235:     def convert(raw: RawGraph) -> Data:
+>>   236:         face = raw.face_uv_grid.clone()
+     237:         edge = raw.edge_u_grid.clone()
+     238: 
+     239:         face[..., 0:3] = (face[..., 0:3] - center) / scale
+     240:         if edge.numel() > 0:
+     241:             edge[..., 0:3] = (edge[..., 0:3] - center) / scale
+     242: 
+     243:         return Data(
+     244:             face_uv_grid=face,
+     245:             edge_u_grid=edge,
+     246:             edge_index=raw.edge_index.clone(),
+     247:             x=extract_face_type_one_hot(raw.face_features),
+     248:             edge_attr=extract_edge_type_one_hot(raw.edge_features),
+
+====================================================================================================
+MATCH LINE: 237
+====================================================================================================
+     229:         scalar_count = 17
+     230:         one_hot_dim = features.shape[1] - scalar_count * 2
+     231:         if one_hot_dim <= 0:
+     232:             raise ValueError(f"Invalid edge feature dimension: {features.shape[1]}")
+     233:         return features[:, :one_hot_dim].clone()
+     234: 
+     235:     def convert(raw: RawGraph) -> Data:
+     236:         face = raw.face_uv_grid.clone()
+>>   237:         edge = raw.edge_u_grid.clone()
+     238: 
+     239:         face[..., 0:3] = (face[..., 0:3] - center) / scale
+     240:         if edge.numel() > 0:
+     241:             edge[..., 0:3] = (edge[..., 0:3] - center) / scale
+     242: 
+     243:         return Data(
+     244:             face_uv_grid=face,
+     245:             edge_u_grid=edge,
+     246:             edge_index=raw.edge_index.clone(),
+     247:             x=extract_face_type_one_hot(raw.face_features),
+     248:             edge_attr=extract_edge_type_one_hot(raw.edge_features),
+     249:             num_nodes=int(face.shape[0]),
+
+====================================================================================================
+MATCH LINE: 244
+====================================================================================================
+     236:         face = raw.face_uv_grid.clone()
+     237:         edge = raw.edge_u_grid.clone()
+     238: 
+     239:         face[..., 0:3] = (face[..., 0:3] - center) / scale
+     240:         if edge.numel() > 0:
+     241:             edge[..., 0:3] = (edge[..., 0:3] - center) / scale
+     242: 
+     243:         return Data(
+>>   244:             face_uv_grid=face,
+     245:             edge_u_grid=edge,
+     246:             edge_index=raw.edge_index.clone(),
+     247:             x=extract_face_type_one_hot(raw.face_features),
+     248:             edge_attr=extract_edge_type_one_hot(raw.edge_features),
+     249:             num_nodes=int(face.shape[0]),
+     250:         )
+     251: 
+     252:     return convert(graph_a), convert(graph_b)
+     253: 
+     254: 
+     255: @dataclass(frozen=True)
+     256: class PairRecord:
+
+====================================================================================================
+MATCH LINE: 245
+====================================================================================================
+     237:         edge = raw.edge_u_grid.clone()
+     238: 
+     239:         face[..., 0:3] = (face[..., 0:3] - center) / scale
+     240:         if edge.numel() > 0:
+     241:             edge[..., 0:3] = (edge[..., 0:3] - center) / scale
+     242: 
+     243:         return Data(
+     244:             face_uv_grid=face,
+>>   245:             edge_u_grid=edge,
+     246:             edge_index=raw.edge_index.clone(),
+     247:             x=extract_face_type_one_hot(raw.face_features),
+     248:             edge_attr=extract_edge_type_one_hot(raw.edge_features),
+     249:             num_nodes=int(face.shape[0]),
+     250:         )
+     251: 
+     252:     return convert(graph_a), convert(graph_b)
+     253: 
+     254: 
+     255: @dataclass(frozen=True)
+     256: class PairRecord:
+     257:     body_one: str
+
+====================================================================================================
+MATCH LINE: 390
+====================================================================================================
+     382:             nn.SiLU(),
+     383:             nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+     384:             nn.GroupNorm(16, hidden_dim),
+     385:             nn.SiLU(),
+     386:             nn.Dropout2d(dropout),
+     387:             nn.AdaptiveAvgPool2d(1),
+     388:         )
+     389: 
+>>   390:     def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+     391:         x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+     392:         return self.network(x).flatten(1)
+     393: 
+     394: 
+     395: class EdgeGridCNN(nn.Module):
+     396:     def __init__(self, hidden_dim: int, dropout: float) -> None:
+     397:         super().__init__()
+     398:         self.hidden_dim = hidden_dim
+     399:         self.network = nn.Sequential(
+     400:             nn.Conv1d(6, 32, kernel_size=3, padding=1),
+     401:             nn.GroupNorm(8, 32),
+     402:             nn.SiLU(),
+
+====================================================================================================
+MATCH LINE: 391
+====================================================================================================
+     383:             nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+     384:             nn.GroupNorm(16, hidden_dim),
+     385:             nn.SiLU(),
+     386:             nn.Dropout2d(dropout),
+     387:             nn.AdaptiveAvgPool2d(1),
+     388:         )
+     389: 
+     390:     def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+>>   391:         x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+     392:         return self.network(x).flatten(1)
+     393: 
+     394: 
+     395: class EdgeGridCNN(nn.Module):
+     396:     def __init__(self, hidden_dim: int, dropout: float) -> None:
+     397:         super().__init__()
+     398:         self.hidden_dim = hidden_dim
+     399:         self.network = nn.Sequential(
+     400:             nn.Conv1d(6, 32, kernel_size=3, padding=1),
+     401:             nn.GroupNorm(8, 32),
+     402:             nn.SiLU(),
+     403:             nn.Conv1d(32, 64, kernel_size=3, padding=1),
+
+====================================================================================================
+MATCH LINE: 413
+====================================================================================================
+     405:             nn.SiLU(),
+     406:             nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+     407:             nn.GroupNorm(16, hidden_dim),
+     408:             nn.SiLU(),
+     409:             nn.Dropout(dropout),
+     410:             nn.AdaptiveAvgPool1d(1),
+     411:         )
+     412: 
+>>   413:     def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+     414:         if edge_u_grid.shape[0] == 0:
+     415:             return edge_u_grid.new_empty((0, self.hidden_dim))
+     416:         x = edge_u_grid.permute(0, 2, 1).contiguous()
+     417:         return self.network(x).flatten(1)
+     418: 
+     419: 
+     420: class UVNetFeatureFusionGATv2Encoder(nn.Module):
+     421:     def __init__(
+     422:         self,
+     423:         hidden_dim: int,
+     424:         num_layers: int,
+     425:         gat_heads: int,
+
+====================================================================================================
+MATCH LINE: 414
+====================================================================================================
+     406:             nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+     407:             nn.GroupNorm(16, hidden_dim),
+     408:             nn.SiLU(),
+     409:             nn.Dropout(dropout),
+     410:             nn.AdaptiveAvgPool1d(1),
+     411:         )
+     412: 
+     413:     def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+>>   414:         if edge_u_grid.shape[0] == 0:
+     415:             return edge_u_grid.new_empty((0, self.hidden_dim))
+     416:         x = edge_u_grid.permute(0, 2, 1).contiguous()
+     417:         return self.network(x).flatten(1)
+     418: 
+     419: 
+     420: class UVNetFeatureFusionGATv2Encoder(nn.Module):
+     421:     def __init__(
+     422:         self,
+     423:         hidden_dim: int,
+     424:         num_layers: int,
+     425:         gat_heads: int,
+     426:         dropout: float,
+
+====================================================================================================
+MATCH LINE: 415
+====================================================================================================
+     407:             nn.GroupNorm(16, hidden_dim),
+     408:             nn.SiLU(),
+     409:             nn.Dropout(dropout),
+     410:             nn.AdaptiveAvgPool1d(1),
+     411:         )
+     412: 
+     413:     def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+     414:         if edge_u_grid.shape[0] == 0:
+>>   415:             return edge_u_grid.new_empty((0, self.hidden_dim))
+     416:         x = edge_u_grid.permute(0, 2, 1).contiguous()
+     417:         return self.network(x).flatten(1)
+     418: 
+     419: 
+     420: class UVNetFeatureFusionGATv2Encoder(nn.Module):
+     421:     def __init__(
+     422:         self,
+     423:         hidden_dim: int,
+     424:         num_layers: int,
+     425:         gat_heads: int,
+     426:         dropout: float,
+     427:         face_feature_dim: int,
+
+====================================================================================================
+MATCH LINE: 416
+====================================================================================================
+     408:             nn.SiLU(),
+     409:             nn.Dropout(dropout),
+     410:             nn.AdaptiveAvgPool1d(1),
+     411:         )
+     412: 
+     413:     def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+     414:         if edge_u_grid.shape[0] == 0:
+     415:             return edge_u_grid.new_empty((0, self.hidden_dim))
+>>   416:         x = edge_u_grid.permute(0, 2, 1).contiguous()
+     417:         return self.network(x).flatten(1)
+     418: 
+     419: 
+     420: class UVNetFeatureFusionGATv2Encoder(nn.Module):
+     421:     def __init__(
+     422:         self,
+     423:         hidden_dim: int,
+     424:         num_layers: int,
+     425:         gat_heads: int,
+     426:         dropout: float,
+     427:         face_feature_dim: int,
+     428:         edge_feature_dim: int,
+
+====================================================================================================
+MATCH LINE: 436
+====================================================================================================
+     428:         edge_feature_dim: int,
+     429:     ) -> None:
+     430:         super().__init__()
+     431:         if hidden_dim % gat_heads != 0:
+     432:             raise ValueError("hidden_dim must be divisible by gat_heads.")
+     433:         if hidden_dim % 16 != 0:
+     434:             raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+     435: 
+>>   436:         self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+     437:         self.edge_cnn = EdgeGridCNN(hidden_dim, dropout)
+     438:         self.face_fusion = nn.Sequential(
+     439:             nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+     440:             nn.LayerNorm(hidden_dim),
+     441:             nn.SiLU(),
+     442:             nn.Dropout(dropout),
+     443:         )
+     444:         self.edge_fusion = nn.Sequential(
+     445:             nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+     446:             nn.LayerNorm(hidden_dim),
+     447:             nn.SiLU(),
+     448:             nn.Dropout(dropout),
+
+====================================================================================================
+MATCH LINE: 437
+====================================================================================================
+     429:     ) -> None:
+     430:         super().__init__()
+     431:         if hidden_dim % gat_heads != 0:
+     432:             raise ValueError("hidden_dim must be divisible by gat_heads.")
+     433:         if hidden_dim % 16 != 0:
+     434:             raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+     435: 
+     436:         self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+>>   437:         self.edge_cnn = EdgeGridCNN(hidden_dim, dropout)
+     438:         self.face_fusion = nn.Sequential(
+     439:             nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+     440:             nn.LayerNorm(hidden_dim),
+     441:             nn.SiLU(),
+     442:             nn.Dropout(dropout),
+     443:         )
+     444:         self.edge_fusion = nn.Sequential(
+     445:             nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+     446:             nn.LayerNorm(hidden_dim),
+     447:             nn.SiLU(),
+     448:             nn.Dropout(dropout),
+     449:         )
+
+====================================================================================================
+MATCH LINE: 438
+====================================================================================================
+     430:         super().__init__()
+     431:         if hidden_dim % gat_heads != 0:
+     432:             raise ValueError("hidden_dim must be divisible by gat_heads.")
+     433:         if hidden_dim % 16 != 0:
+     434:             raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+     435: 
+     436:         self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+     437:         self.edge_cnn = EdgeGridCNN(hidden_dim, dropout)
+>>   438:         self.face_fusion = nn.Sequential(
+     439:             nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+     440:             nn.LayerNorm(hidden_dim),
+     441:             nn.SiLU(),
+     442:             nn.Dropout(dropout),
+     443:         )
+     444:         self.edge_fusion = nn.Sequential(
+     445:             nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+     446:             nn.LayerNorm(hidden_dim),
+     447:             nn.SiLU(),
+     448:             nn.Dropout(dropout),
+     449:         )
+     450:         self.gat_layers = nn.ModuleList(
+
+====================================================================================================
+MATCH LINE: 444
+====================================================================================================
+     436:         self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+     437:         self.edge_cnn = EdgeGridCNN(hidden_dim, dropout)
+     438:         self.face_fusion = nn.Sequential(
+     439:             nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+     440:             nn.LayerNorm(hidden_dim),
+     441:             nn.SiLU(),
+     442:             nn.Dropout(dropout),
+     443:         )
+>>   444:         self.edge_fusion = nn.Sequential(
+     445:             nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+     446:             nn.LayerNorm(hidden_dim),
+     447:             nn.SiLU(),
+     448:             nn.Dropout(dropout),
+     449:         )
+     450:         self.gat_layers = nn.ModuleList(
+     451:             [
+     452:                 GATv2Conv(
+     453:                     in_channels=hidden_dim,
+     454:                     out_channels=hidden_dim // gat_heads,
+     455:                     heads=gat_heads,
+     456:                     concat=True,
+
+====================================================================================================
+MATCH LINE: 452
+====================================================================================================
+     444:         self.edge_fusion = nn.Sequential(
+     445:             nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+     446:             nn.LayerNorm(hidden_dim),
+     447:             nn.SiLU(),
+     448:             nn.Dropout(dropout),
+     449:         )
+     450:         self.gat_layers = nn.ModuleList(
+     451:             [
+>>   452:                 GATv2Conv(
+     453:                     in_channels=hidden_dim,
+     454:                     out_channels=hidden_dim // gat_heads,
+     455:                     heads=gat_heads,
+     456:                     concat=True,
+     457:                     edge_dim=hidden_dim,
+     458:                     dropout=dropout,
+     459:                     add_self_loops=True,
+     460:                     fill_value="mean",
+     461:                 )
+     462:                 for _ in range(num_layers)
+     463:             ]
+     464:         )
+
+====================================================================================================
+MATCH LINE: 471
+====================================================================================================
+     463:             ]
+     464:         )
+     465:         self.norm_layers = nn.ModuleList(
+     466:             [nn.LayerNorm(hidden_dim) for _ in range(num_layers)]
+     467:         )
+     468:         self.dropout = nn.Dropout(dropout)
+     469: 
+     470:     def forward(self, data: Batch) -> torch.Tensor:
+>>   471:         face_cnn_h = self.face_cnn(data.face_uv_grid)
+     472:         edge_cnn_h = self.edge_cnn(data.edge_u_grid)
+     473:         node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+     474:         edge_h = self.edge_fusion(torch.cat([edge_cnn_h, data.edge_attr], dim=-1))
+     475: 
+     476:         for gat, norm in zip(self.gat_layers, self.norm_layers):
+     477:             updated = gat(node_h, data.edge_index, edge_attr=edge_h)
+     478:             node_h = norm(node_h + self.dropout(F.silu(updated)))
+     479: 
+     480:         return node_h
+     481: 
+     482: 
+     483: class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+
+====================================================================================================
+MATCH LINE: 472
+====================================================================================================
+     464:         )
+     465:         self.norm_layers = nn.ModuleList(
+     466:             [nn.LayerNorm(hidden_dim) for _ in range(num_layers)]
+     467:         )
+     468:         self.dropout = nn.Dropout(dropout)
+     469: 
+     470:     def forward(self, data: Batch) -> torch.Tensor:
+     471:         face_cnn_h = self.face_cnn(data.face_uv_grid)
+>>   472:         edge_cnn_h = self.edge_cnn(data.edge_u_grid)
+     473:         node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+     474:         edge_h = self.edge_fusion(torch.cat([edge_cnn_h, data.edge_attr], dim=-1))
+     475: 
+     476:         for gat, norm in zip(self.gat_layers, self.norm_layers):
+     477:             updated = gat(node_h, data.edge_index, edge_attr=edge_h)
+     478:             node_h = norm(node_h + self.dropout(F.silu(updated)))
+     479: 
+     480:         return node_h
+     481: 
+     482: 
+     483: class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+     484:     def __init__(
+
+====================================================================================================
+MATCH LINE: 473
+====================================================================================================
+     465:         self.norm_layers = nn.ModuleList(
+     466:             [nn.LayerNorm(hidden_dim) for _ in range(num_layers)]
+     467:         )
+     468:         self.dropout = nn.Dropout(dropout)
+     469: 
+     470:     def forward(self, data: Batch) -> torch.Tensor:
+     471:         face_cnn_h = self.face_cnn(data.face_uv_grid)
+     472:         edge_cnn_h = self.edge_cnn(data.edge_u_grid)
+>>   473:         node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+     474:         edge_h = self.edge_fusion(torch.cat([edge_cnn_h, data.edge_attr], dim=-1))
+     475: 
+     476:         for gat, norm in zip(self.gat_layers, self.norm_layers):
+     477:             updated = gat(node_h, data.edge_index, edge_attr=edge_h)
+     478:             node_h = norm(node_h + self.dropout(F.silu(updated)))
+     479: 
+     480:         return node_h
+     481: 
+     482: 
+     483: class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+     484:     def __init__(
+     485:         self,
+
+====================================================================================================
+MATCH LINE: 474
+====================================================================================================
+     466:             [nn.LayerNorm(hidden_dim) for _ in range(num_layers)]
+     467:         )
+     468:         self.dropout = nn.Dropout(dropout)
+     469: 
+     470:     def forward(self, data: Batch) -> torch.Tensor:
+     471:         face_cnn_h = self.face_cnn(data.face_uv_grid)
+     472:         edge_cnn_h = self.edge_cnn(data.edge_u_grid)
+     473:         node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+>>   474:         edge_h = self.edge_fusion(torch.cat([edge_cnn_h, data.edge_attr], dim=-1))
+     475: 
+     476:         for gat, norm in zip(self.gat_layers, self.norm_layers):
+     477:             updated = gat(node_h, data.edge_index, edge_attr=edge_h)
+     478:             node_h = norm(node_h + self.dropout(F.silu(updated)))
+     479: 
+     480:         return node_h
+     481: 
+     482: 
+     483: class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+     484:     def __init__(
+     485:         self,
+     486:         hidden_dim: int,
+
+====================================================================================================
+MATCH LINE: 506
+====================================================================================================
+     498:         self.encoder = UVNetFeatureFusionGATv2Encoder(
+     499:             hidden_dim=hidden_dim,
+     500:             num_layers=num_layers,
+     501:             gat_heads=gat_heads,
+     502:             dropout=dropout,
+     503:             face_feature_dim=face_feature_dim,
+     504:             edge_feature_dim=edge_feature_dim,
+     505:         )
+>>   506:         self.cross_attention = nn.MultiheadAttention(
+     507:             embed_dim=hidden_dim,
+     508:             num_heads=cross_heads,
+     509:             dropout=dropout,
+     510:             batch_first=True,
+     511:         )
+     512:         self.cross_norm_a = nn.LayerNorm(hidden_dim)
+     513:         self.cross_norm_b = nn.LayerNorm(hidden_dim)
+     514:         self.classifier = nn.Sequential(
+     515:             nn.Linear(hidden_dim * 4, hidden_dim * 2),
+     516:             nn.SiLU(),
+     517:             nn.Dropout(dropout),
+     518:             nn.Linear(hidden_dim * 2, hidden_dim),
+
+====================================================================================================
+MATCH LINE: 538
+====================================================================================================
+     530:             start_a = int(batch_a.ptr[pair_index].item())
+     531:             end_a = int(batch_a.ptr[pair_index + 1].item())
+     532:             start_b = int(batch_b.ptr[pair_index].item())
+     533:             end_b = int(batch_b.ptr[pair_index + 1].item())
+     534: 
+     535:             seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+     536:             seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+     537: 
+>>   538:             cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+     539:             cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+     540:             seq_a = self.cross_norm_a(seq_a + cross_a)
+     541:             seq_b = self.cross_norm_b(seq_b + cross_b)
+     542: 
+     543:             z_a = seq_a.mean(dim=1).squeeze(0)
+     544:             z_b = seq_b.mean(dim=1).squeeze(0)
+     545:             pair_h = torch.cat(
+     546:                 [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+     547:                 dim=-1,
+     548:             )
+     549:             logits.append(self.classifier(pair_h).squeeze(-1))
+     550: 
+
+====================================================================================================
+MATCH LINE: 539
+====================================================================================================
+     531:             end_a = int(batch_a.ptr[pair_index + 1].item())
+     532:             start_b = int(batch_b.ptr[pair_index].item())
+     533:             end_b = int(batch_b.ptr[pair_index + 1].item())
+     534: 
+     535:             seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+     536:             seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+     537: 
+     538:             cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+>>   539:             cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+     540:             seq_a = self.cross_norm_a(seq_a + cross_a)
+     541:             seq_b = self.cross_norm_b(seq_b + cross_b)
+     542: 
+     543:             z_a = seq_a.mean(dim=1).squeeze(0)
+     544:             z_b = seq_b.mean(dim=1).squeeze(0)
+     545:             pair_h = torch.cat(
+     546:                 [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+     547:                 dim=-1,
+     548:             )
+     549:             logits.append(self.classifier(pair_h).squeeze(-1))
+     550: 
+     551:         return torch.stack(logits)
+
+====================================================================================================
+MATCH LINE: 545
+====================================================================================================
+     537: 
+     538:             cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+     539:             cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+     540:             seq_a = self.cross_norm_a(seq_a + cross_a)
+     541:             seq_b = self.cross_norm_b(seq_b + cross_b)
+     542: 
+     543:             z_a = seq_a.mean(dim=1).squeeze(0)
+     544:             z_b = seq_b.mean(dim=1).squeeze(0)
+>>   545:             pair_h = torch.cat(
+     546:                 [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+     547:                 dim=-1,
+     548:             )
+     549:             logits.append(self.classifier(pair_h).squeeze(-1))
+     550: 
+     551:         return torch.stack(logits)
+     552: 
+     553: 
+     554: def binary_auc(labels: np.ndarray, scores: np.ndarray) -> float:
+     555:     labels = labels.astype(np.int64)
+     556:     positive_count = int((labels == 1).sum())
+     557:     negative_count = int((labels == 0).sum())
+
+====================================================================================================
+MATCH LINE: 546
+====================================================================================================
+     538:             cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+     539:             cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+     540:             seq_a = self.cross_norm_a(seq_a + cross_a)
+     541:             seq_b = self.cross_norm_b(seq_b + cross_b)
+     542: 
+     543:             z_a = seq_a.mean(dim=1).squeeze(0)
+     544:             z_b = seq_b.mean(dim=1).squeeze(0)
+     545:             pair_h = torch.cat(
+>>   546:                 [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+     547:                 dim=-1,
+     548:             )
+     549:             logits.append(self.classifier(pair_h).squeeze(-1))
+     550: 
+     551:         return torch.stack(logits)
+     552: 
+     553: 
+     554: def binary_auc(labels: np.ndarray, scores: np.ndarray) -> float:
+     555:     labels = labels.astype(np.int64)
+     556:     positive_count = int((labels == 1).sum())
+     557:     negative_count = int((labels == 0).sum())
+     558:     if positive_count == 0 or negative_count == 0:
+
+====================================================================================================
+MATCH LINE: 631
+====================================================================================================
+     623: 
+     624:     for threshold in np.arange(0.05, 0.951, 0.01):
+     625:         metrics = compute_metrics(labels, scores, float(threshold))
+     626:         value = float(metrics[metric_name])
+     627:         if value > best_value + 1e-12:
+     628:             best_value = value
+     629:             best_threshold = float(threshold)
+     630:             best_metrics = metrics
+>>   631:         elif abs(value - best_value) <= 1e-12:
+     632:             if abs(float(threshold) - 0.5) < abs(best_threshold - 0.5):
+     633:                 best_threshold = float(threshold)
+     634:                 best_metrics = metrics
+     635: 
+     636:     return best_threshold, best_metrics
+     637: 
+     638: 
+     639: @torch.no_grad()
+     640: def evaluate(
+     641:     model: nn.Module,
+     642:     loader: DataLoader,
+     643:     device: torch.device,
+
+====================================================================================================
+MATCH LINE: 632
+====================================================================================================
+     624:     for threshold in np.arange(0.05, 0.951, 0.01):
+     625:         metrics = compute_metrics(labels, scores, float(threshold))
+     626:         value = float(metrics[metric_name])
+     627:         if value > best_value + 1e-12:
+     628:             best_value = value
+     629:             best_threshold = float(threshold)
+     630:             best_metrics = metrics
+     631:         elif abs(value - best_value) <= 1e-12:
+>>   632:             if abs(float(threshold) - 0.5) < abs(best_threshold - 0.5):
+     633:                 best_threshold = float(threshold)
+     634:                 best_metrics = metrics
+     635: 
+     636:     return best_threshold, best_metrics
+     637: 
+     638: 
+     639: @torch.no_grad()
+     640: def evaluate(
+     641:     model: nn.Module,
+     642:     loader: DataLoader,
+     643:     device: torch.device,
+     644:     use_amp: bool,
+
+====================================================================================================
+MATCH LINE: 666
+====================================================================================================
+     658:         labels = labels.to(device)
+     659: 
+     660:         with torch.autocast(
+     661:             device_type=device.type,
+     662:             dtype=torch.float16,
+     663:             enabled=use_amp and device.type == "cuda",
+     664:         ):
+     665:             logits = model(batch_a, batch_b)
+>>   666:             loss = F.binary_cross_entropy_with_logits(logits, labels)
+     667: 
+     668:         scores = torch.sigmoid(logits)
+     669:         total_loss += float(loss.item()) * labels.numel()
+     670:         total_count += labels.numel()
+     671:         all_scores.append(scores.detach().cpu().numpy())
+     672:         all_labels.append(labels.detach().cpu().numpy())
+     673:         all_indices.append(indices.detach().cpu().numpy())
+     674: 
+     675:     return (
+     676:         total_loss / max(1, total_count),
+     677:         np.concatenate(all_labels),
+     678:         np.concatenate(all_scores),
+
+====================================================================================================
+MATCH LINE: 730
+====================================================================================================
+     722:             )
+     723: 
+     724: 
+     725: def make_train_loader(
+     726:     dataset: PairDataset,
+     727:     batch_size: int,
+     728:     num_workers: int,
+     729:     seed: int,
+>>   730:     balanced_sampling: bool,
+     731: ) -> DataLoader:
+     732:     generator = torch.Generator()
+     733:     generator.manual_seed(seed)
+     734: 
+     735:     if balanced_sampling:
+     736:         labels = dataset.labels()
+     737:         counts = Counter(labels)
+     738:         sample_weights = [1.0 / counts[label] for label in labels]
+     739:         sampler = WeightedRandomSampler(
+     740:             weights=torch.tensor(sample_weights, dtype=torch.double),
+     741:             num_samples=len(sample_weights),
+     742:             replacement=True,
+
+====================================================================================================
+MATCH LINE: 735
+====================================================================================================
+     727:     batch_size: int,
+     728:     num_workers: int,
+     729:     seed: int,
+     730:     balanced_sampling: bool,
+     731: ) -> DataLoader:
+     732:     generator = torch.Generator()
+     733:     generator.manual_seed(seed)
+     734: 
+>>   735:     if balanced_sampling:
+     736:         labels = dataset.labels()
+     737:         counts = Counter(labels)
+     738:         sample_weights = [1.0 / counts[label] for label in labels]
+     739:         sampler = WeightedRandomSampler(
+     740:             weights=torch.tensor(sample_weights, dtype=torch.double),
+     741:             num_samples=len(sample_weights),
+     742:             replacement=True,
+     743:             generator=generator,
+     744:         )
+     745:         return DataLoader(
+     746:             dataset,
+     747:             batch_size=batch_size,
+
+====================================================================================================
+MATCH LINE: 802
+====================================================================================================
+     794:     parser.add_argument("--lr", type=float, default=3e-4)
+     795:     parser.add_argument("--weight_decay", type=float, default=1e-4)
+     796:     parser.add_argument("--max_faces", type=int, default=512)
+     797:     parser.add_argument("--max_edges", type=int, default=10000)
+     798:     parser.add_argument("--graph_cache_size", type=int, default=128)
+     799:     parser.add_argument("--num_workers", type=int, default=0)
+     800:     parser.add_argument("--patience", type=int, default=8)
+     801:     parser.add_argument("--threshold_metric", choices=["acc", "f1"], default="acc")
+>>   802:     parser.add_argument("--balanced_sampling", action="store_true")
+     803:     parser.add_argument("--swap_probability", type=float, default=0.0)
+     804:     parser.add_argument("--disable_amp", action="store_true")
+     805:     parser.add_argument("--seed", type=int, default=42)
+     806:     args = parser.parse_args()
+     807:     run_started_at = time.perf_counter()
+     808: 
+     809:     if not 0.0 <= args.swap_probability <= 1.0:
+     810:         raise ValueError("swap_probability must be between 0 and 1.")
+     811: 
+     812:     set_seed(args.seed)
+     813:     args.output_dir.mkdir(parents=True, exist_ok=True)
+     814:     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+====================================================================================================
+MATCH LINE: 829
+====================================================================================================
+     821:     print(f"Output dir          : {args.output_dir}")
+     822:     print(f"Train pairs         : {args.train_pairs}")
+     823:     print(f"Validation pairs    : {args.val_pairs}")
+     824:     print(f"Test pairs          : {args.test_pairs}")
+     825:     print(f"Graph manifest      : {args.graph_manifest_csv}")
+     826:     print(f"Pair normalization  : shared bbox")
+     827:     print(f"Uses data.x         : Face surface-type one-hot only")
+     828:     print(f"Uses data.edge_attr : Edge curve-type one-hot only")
+>>   829:     print(f"Balanced sampling   : {args.balanced_sampling}")
+     830:     print(f"AMP                 : {use_amp and device.type == 'cuda'}")
+     831:     print("=" * 100)
+     832: 
+     833:     graph_index = build_graph_index(args.graph_manifest_csv)
+     834:     print(f"Indexed graphs      : {len(graph_index)}")
+     835:     graph_store = GraphStore(graph_index, cache_size=args.graph_cache_size)
+     836: 
+     837:     sample_body_id = next(iter(graph_index))
+     838:     sample_graph = graph_store.get(sample_body_id)
+     839: 
+     840:     face_scalar_count = 20
+     841:     edge_scalar_count = 17
+
+====================================================================================================
+MATCH LINE: 888
+====================================================================================================
+     880:         args.output_dir / "test_resolution_summary.json",
+     881:     )
+     882: 
+     883:     train_loader = make_train_loader(
+     884:         train_dataset,
+     885:         args.batch_size,
+     886:         args.num_workers,
+     887:         args.seed,
+>>   888:         args.balanced_sampling,
+     889:     )
+     890:     val_loader = DataLoader(
+     891:         val_dataset,
+     892:         batch_size=args.batch_size,
+     893:         shuffle=False,
+     894:         num_workers=args.num_workers,
+     895:         collate_fn=collate_pairs,
+     896:         pin_memory=torch.cuda.is_available(),
+     897:     )
+     898:     test_loader = DataLoader(
+     899:         test_dataset,
+     900:         batch_size=args.batch_size,
+
+====================================================================================================
+MATCH LINE: 960
+====================================================================================================
+     952: 
+     953:             optimizer.zero_grad(set_to_none=True)
+     954:             with torch.autocast(
+     955:                 device_type=device.type,
+     956:                 dtype=torch.float16,
+     957:                 enabled=use_amp and device.type == "cuda",
+     958:             ):
+     959:                 logits = model(batch_a, batch_b)
+>>   960:                 loss = F.binary_cross_entropy_with_logits(logits, labels)
+     961: 
+     962:             scaler.scale(loss).backward()
+     963:             scaler.unscale_(optimizer)
+     964:             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
+     965:             scaler.step(optimizer)
+     966:             scaler.update()
+     967: 
+     968:             predictions = (torch.sigmoid(logits.detach()) >= 0.5).float()
+     969:             train_loss_sum += float(loss.item()) * labels.numel()
+     970:             train_correct += int((predictions == labels).sum().item())
+     971:             train_count += labels.numel()
+     972:             progress.set_postfix(
+
+====================================================================================================
+MATCH LINE: 1002
+====================================================================================================
+     994:             "val_auc": val_auc,
+     995:             "epoch_elapsed_seconds": epoch_elapsed_seconds,
+     996:         }
+     997:         append_history(history_path, row)
+     998: 
+     999:         improved = (
+    1000:             val_acc > best_val_acc + 1e-12
+    1001:             or (
+>>  1002:                 abs(val_acc - best_val_acc) <= 1e-12
+    1003:                 and val_auc > best_val_auc + 1e-12
+    1004:             )
+    1005:         )
+    1006:         if improved:
+    1007:             best_val_acc = val_acc
+    1008:             best_val_auc = val_auc
+    1009:             best_epoch = epoch
+    1010:             stale_epochs = 0
+    1011:             torch.save(
+    1012:                 {
+    1013:                     "model_state_dict": model.state_dict(),
+    1014:                     "epoch": epoch,
+
+====================================================================================================
+MATCH LINE: 1108
+====================================================================================================
+    1100:         test_indices,
+    1101:         selected_threshold,
+    1102:     )
+    1103: 
+    1104:     total_elapsed_seconds = time.perf_counter() - run_started_at
+    1105: 
+    1106:     final_metrics = {
+    1107:         "best_epoch": best_epoch,
+>>  1108:         "model_variant": "uvnet_type_only_fusion_gatv2_cross_attention",
+    1109:         "face_feature_dim": face_feature_dim,
+    1110:         "edge_feature_dim": edge_feature_dim,
+    1111:         "train_loss": train_loss,
+    1112:         "train_metrics_threshold_05": train_default,
+    1113:         "train_metrics_selected_threshold": train_selected,
+    1114:         "training_elapsed_seconds": training_elapsed_seconds,
+    1115:         "total_elapsed_seconds": total_elapsed_seconds,
+    1116:         "training_elapsed_hms": time.strftime("%H:%M:%S", time.gmtime(training_elapsed_seconds)),
+    1117:         "total_elapsed_hms": time.strftime("%H:%M:%S", time.gmtime(total_elapsed_seconds)),
+    1118:         "selected_threshold_from_validation": selected_threshold,
+    1119:         "threshold_selection_metric": args.threshold_metric,
+    1120:         "validation_loss": val_loss,
+

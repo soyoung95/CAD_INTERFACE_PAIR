@@ -1,0 +1,272 @@
+config balanced_sampling = True
+WeightedRandomSampler found = True
+
+MATCH LINE 31
+----------------------------------------------------------------------------------------------------
+   25: import numpy as np
+   26: import torch
+   27: import torch.nn as nn
+   28: import torch.nn.functional as F
+   29: from torch_geometric.data import Batch, Data
+   30: from torch_geometric.nn import GATv2Conv
+   31: from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
+   32: from tqdm import tqdm
+   33: 
+   34: 
+   35: def set_seed(seed: int) -> None:
+   36:     random.seed(seed)
+   37:     np.random.seed(seed)
+   38:     torch.manual_seed(seed)
+   39:     torch.cuda.manual_seed_all(seed)
+
+MATCH LINE 730
+----------------------------------------------------------------------------------------------------
+  724: 
+  725: def make_train_loader(
+  726:     dataset: PairDataset,
+  727:     batch_size: int,
+  728:     num_workers: int,
+  729:     seed: int,
+  730:     balanced_sampling: bool,
+  731: ) -> DataLoader:
+  732:     generator = torch.Generator()
+  733:     generator.manual_seed(seed)
+  734: 
+  735:     if balanced_sampling:
+  736:         labels = dataset.labels()
+  737:         counts = Counter(labels)
+  738:         sample_weights = [1.0 / counts[label] for label in labels]
+
+MATCH LINE 735
+----------------------------------------------------------------------------------------------------
+  729:     seed: int,
+  730:     balanced_sampling: bool,
+  731: ) -> DataLoader:
+  732:     generator = torch.Generator()
+  733:     generator.manual_seed(seed)
+  734: 
+  735:     if balanced_sampling:
+  736:         labels = dataset.labels()
+  737:         counts = Counter(labels)
+  738:         sample_weights = [1.0 / counts[label] for label in labels]
+  739:         sampler = WeightedRandomSampler(
+  740:             weights=torch.tensor(sample_weights, dtype=torch.double),
+  741:             num_samples=len(sample_weights),
+  742:             replacement=True,
+  743:             generator=generator,
+
+MATCH LINE 738
+----------------------------------------------------------------------------------------------------
+  732:     generator = torch.Generator()
+  733:     generator.manual_seed(seed)
+  734: 
+  735:     if balanced_sampling:
+  736:         labels = dataset.labels()
+  737:         counts = Counter(labels)
+  738:         sample_weights = [1.0 / counts[label] for label in labels]
+  739:         sampler = WeightedRandomSampler(
+  740:             weights=torch.tensor(sample_weights, dtype=torch.double),
+  741:             num_samples=len(sample_weights),
+  742:             replacement=True,
+  743:             generator=generator,
+  744:         )
+  745:         return DataLoader(
+  746:             dataset,
+
+MATCH LINE 739
+----------------------------------------------------------------------------------------------------
+  733:     generator.manual_seed(seed)
+  734: 
+  735:     if balanced_sampling:
+  736:         labels = dataset.labels()
+  737:         counts = Counter(labels)
+  738:         sample_weights = [1.0 / counts[label] for label in labels]
+  739:         sampler = WeightedRandomSampler(
+  740:             weights=torch.tensor(sample_weights, dtype=torch.double),
+  741:             num_samples=len(sample_weights),
+  742:             replacement=True,
+  743:             generator=generator,
+  744:         )
+  745:         return DataLoader(
+  746:             dataset,
+  747:             batch_size=batch_size,
+
+MATCH LINE 740
+----------------------------------------------------------------------------------------------------
+  734: 
+  735:     if balanced_sampling:
+  736:         labels = dataset.labels()
+  737:         counts = Counter(labels)
+  738:         sample_weights = [1.0 / counts[label] for label in labels]
+  739:         sampler = WeightedRandomSampler(
+  740:             weights=torch.tensor(sample_weights, dtype=torch.double),
+  741:             num_samples=len(sample_weights),
+  742:             replacement=True,
+  743:             generator=generator,
+  744:         )
+  745:         return DataLoader(
+  746:             dataset,
+  747:             batch_size=batch_size,
+  748:             sampler=sampler,
+
+MATCH LINE 741
+----------------------------------------------------------------------------------------------------
+  735:     if balanced_sampling:
+  736:         labels = dataset.labels()
+  737:         counts = Counter(labels)
+  738:         sample_weights = [1.0 / counts[label] for label in labels]
+  739:         sampler = WeightedRandomSampler(
+  740:             weights=torch.tensor(sample_weights, dtype=torch.double),
+  741:             num_samples=len(sample_weights),
+  742:             replacement=True,
+  743:             generator=generator,
+  744:         )
+  745:         return DataLoader(
+  746:             dataset,
+  747:             batch_size=batch_size,
+  748:             sampler=sampler,
+  749:             num_workers=num_workers,
+
+MATCH LINE 748
+----------------------------------------------------------------------------------------------------
+  742:             replacement=True,
+  743:             generator=generator,
+  744:         )
+  745:         return DataLoader(
+  746:             dataset,
+  747:             batch_size=batch_size,
+  748:             sampler=sampler,
+  749:             num_workers=num_workers,
+  750:             collate_fn=collate_pairs,
+  751:             pin_memory=torch.cuda.is_available(),
+  752:         )
+  753: 
+  754:     return DataLoader(
+  755:         dataset,
+  756:         batch_size=batch_size,
+
+MATCH LINE 757
+----------------------------------------------------------------------------------------------------
+  751:             pin_memory=torch.cuda.is_available(),
+  752:         )
+  753: 
+  754:     return DataLoader(
+  755:         dataset,
+  756:         batch_size=batch_size,
+  757:         shuffle=True,
+  758:         num_workers=num_workers,
+  759:         collate_fn=collate_pairs,
+  760:         generator=generator,
+  761:         pin_memory=torch.cuda.is_available(),
+  762:     )
+  763: 
+  764: 
+  765: def append_history(path: Path, row: dict[str, Any]) -> None:
+
+MATCH LINE 802
+----------------------------------------------------------------------------------------------------
+  796:     parser.add_argument("--max_faces", type=int, default=512)
+  797:     parser.add_argument("--max_edges", type=int, default=10000)
+  798:     parser.add_argument("--graph_cache_size", type=int, default=128)
+  799:     parser.add_argument("--num_workers", type=int, default=0)
+  800:     parser.add_argument("--patience", type=int, default=8)
+  801:     parser.add_argument("--threshold_metric", choices=["acc", "f1"], default="acc")
+  802:     parser.add_argument("--balanced_sampling", action="store_true")
+  803:     parser.add_argument("--swap_probability", type=float, default=0.0)
+  804:     parser.add_argument("--disable_amp", action="store_true")
+  805:     parser.add_argument("--seed", type=int, default=42)
+  806:     args = parser.parse_args()
+  807:     run_started_at = time.perf_counter()
+  808: 
+  809:     if not 0.0 <= args.swap_probability <= 1.0:
+  810:         raise ValueError("swap_probability must be between 0 and 1.")
+
+MATCH LINE 829
+----------------------------------------------------------------------------------------------------
+  823:     print(f"Validation pairs    : {args.val_pairs}")
+  824:     print(f"Test pairs          : {args.test_pairs}")
+  825:     print(f"Graph manifest      : {args.graph_manifest_csv}")
+  826:     print(f"Pair normalization  : shared bbox")
+  827:     print(f"Uses data.x         : Face surface-type one-hot only")
+  828:     print(f"Uses data.edge_attr : Edge curve-type one-hot only")
+  829:     print(f"Balanced sampling   : {args.balanced_sampling}")
+  830:     print(f"AMP                 : {use_amp and device.type == 'cuda'}")
+  831:     print("=" * 100)
+  832: 
+  833:     graph_index = build_graph_index(args.graph_manifest_csv)
+  834:     print(f"Indexed graphs      : {len(graph_index)}")
+  835:     graph_store = GraphStore(graph_index, cache_size=args.graph_cache_size)
+  836: 
+  837:     sample_body_id = next(iter(graph_index))
+
+MATCH LINE 888
+----------------------------------------------------------------------------------------------------
+  882: 
+  883:     train_loader = make_train_loader(
+  884:         train_dataset,
+  885:         args.batch_size,
+  886:         args.num_workers,
+  887:         args.seed,
+  888:         args.balanced_sampling,
+  889:     )
+  890:     val_loader = DataLoader(
+  891:         val_dataset,
+  892:         batch_size=args.batch_size,
+  893:         shuffle=False,
+  894:         num_workers=args.num_workers,
+  895:         collate_fn=collate_pairs,
+  896:         pin_memory=torch.cuda.is_available(),
+
+MATCH LINE 893
+----------------------------------------------------------------------------------------------------
+  887:         args.seed,
+  888:         args.balanced_sampling,
+  889:     )
+  890:     val_loader = DataLoader(
+  891:         val_dataset,
+  892:         batch_size=args.batch_size,
+  893:         shuffle=False,
+  894:         num_workers=args.num_workers,
+  895:         collate_fn=collate_pairs,
+  896:         pin_memory=torch.cuda.is_available(),
+  897:     )
+  898:     test_loader = DataLoader(
+  899:         test_dataset,
+  900:         batch_size=args.batch_size,
+  901:         shuffle=False,
+
+MATCH LINE 901
+----------------------------------------------------------------------------------------------------
+  895:         collate_fn=collate_pairs,
+  896:         pin_memory=torch.cuda.is_available(),
+  897:     )
+  898:     test_loader = DataLoader(
+  899:         test_dataset,
+  900:         batch_size=args.batch_size,
+  901:         shuffle=False,
+  902:         num_workers=args.num_workers,
+  903:         collate_fn=collate_pairs,
+  904:         pin_memory=torch.cuda.is_available(),
+  905:     )
+  906: 
+  907:     model = UVNetFeatureFusionGATv2PairClassifier(
+  908:         hidden_dim=args.hidden_dim,
+  909:         num_layers=args.num_layers,
+
+MATCH LINE 1052
+----------------------------------------------------------------------------------------------------
+ 1046:     model.load_state_dict(checkpoint["model_state_dict"])
+ 1047: 
+ 1048:     train_dataset.swap_probability = 0.0
+ 1049:     train_eval_loader = DataLoader(
+ 1050:         train_dataset,
+ 1051:         batch_size=args.batch_size,
+ 1052:         shuffle=False,
+ 1053:         num_workers=args.num_workers,
+ 1054:         collate_fn=collate_pairs,
+ 1055:         pin_memory=torch.cuda.is_available(),
+ 1056:     )
+ 1057: 
+ 1058:     train_loss, train_labels, train_scores, train_indices = evaluate(
+ 1059:         model, train_eval_loader, device, use_amp, description="Final train"
+ 1060:     )

@@ -1,0 +1,30 @@
+MANIFEST: D:\soyoung\CAD_INTERFACE_PAIR\data\manifest\graph_manifest.csv
+GRAPH SAMPLE: D:\soyoung\CAD_INTERFACE_PAIR\data\manifest\..\graphs\f5\100218_83ec552f_0000_1_6296976882.pt
+
+OBJECT TYPE: Data
+
+ALL GRAPH ATTRIBUTES
+==============================================================================================================
+edge_attr: type=Tensor, shape=(2, 41), dtype=torch.float32
+raw_curve_node_indices: type=Tensor, shape=(2,), dtype=torch.int64
+x: type=Tensor, shape=(3, 49), dtype=torch.float32
+edge_index: type=Tensor, shape=(2, 2), dtype=torch.int64
+source_path: type=str, value=D:\soyoung\j1.0.0\joint\100218_83ec552f_0000_1.json
+curve_type_ids: type=Tensor, shape=(2,), dtype=torch.int64
+edge_u_grid: type=Tensor, shape=(2, 10, 6), dtype=torch.float32
+face_uv_grid: type=Tensor, shape=(3, 10, 10, 7), dtype=torch.float32
+num_raw_links: type=int, value=4
+num_raw_nodes: type=int, value=5
+raw_face_node_indices: type=Tensor, shape=(3,), dtype=torch.int64
+surface_type_ids: type=Tensor, shape=(3,), dtype=torch.int64
+
+RELEVANT GRAPH ATTRIBUTES
+==============================================================================================================
+edge_attr: type=Tensor, shape=(2, 41), dtype=torch.float32
+x: type=Tensor, shape=(3, 49), dtype=torch.float32
+edge_index: type=Tensor, shape=(2, 2), dtype=torch.int64
+curve_type_ids: type=Tensor, shape=(2,), dtype=torch.int64
+edge_u_grid: type=Tensor, shape=(2, 10, 6), dtype=torch.float32
+face_uv_grid: type=Tensor, shape=(3, 10, 10, 7), dtype=torch.float32
+raw_face_node_indices: type=Tensor, shape=(3,), dtype=torch.int64
+surface_type_ids: type=Tensor, shape=(3,), dtype=torch.int64

@@ -1,0 +1,16 @@
+﻿item,value
+Maximum epochs,30
+Best epoch,19
+Batch size,8
+Hidden dimension,128
+GATv2 layers,3
+GATv2 heads,4
+Cross-attention heads,4
+Dropout,0.1
+Learning rate,0.0003
+Weight decay,0.0001
+Patience,8
+Threshold metric,acc
+Selected threshold,0.5
+Training elapsed time,02:53:59
+Total elapsed time,02:58:10

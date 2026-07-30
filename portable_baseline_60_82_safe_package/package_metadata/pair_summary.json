@@ -1,0 +1,38 @@
+[
+  {
+    "split": "train",
+    "records": 23715,
+    "positive": 13950,
+    "negative": 9765,
+    "assemblies": 2120,
+    "bodies": 18145,
+    "unique_pairs": 23715,
+    "duplicate_pairs": 0,
+    "reversed_duplicates": 0,
+    "source": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\train_pairs.json"
+  },
+  {
+    "split": "validation",
+    "records": 3622,
+    "positive": 1811,
+    "negative": 1811,
+    "assemblies": 265,
+    "bodies": 2331,
+    "unique_pairs": 3622,
+    "duplicate_pairs": 0,
+    "reversed_duplicates": 0,
+    "source": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\validation_pairs.json"
+  },
+  {
+    "split": "test",
+    "records": 3296,
+    "positive": 1648,
+    "negative": 1648,
+    "assemblies": 265,
+    "bodies": 2188,
+    "unique_pairs": 3296,
+    "duplicate_pairs": 0,
+    "reversed_duplicates": 0,
+    "source": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\test_pairs.json"
+  }
+]

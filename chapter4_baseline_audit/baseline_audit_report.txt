@@ -1,0 +1,115 @@
+CHAPTER 4 BASELINE RESULT AUDIT
+current_directory: D:\soyoung\CAD_INTERFACE_PAIR
+target_directory: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2
+output_directory: D:\soyoung\CAD_INTERFACE_PAIR\chapter4_baseline_audit
+final_metrics_json: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\final_metrics.json
+detected_threshold: 0.500000
+best_epoch: 19
+train_loss: 0.6323691728869981
+train_metrics_threshold_05.threshold: 0.5
+train_metrics_threshold_05.acc: 0.6441282650244213
+train_metrics_threshold_05.precision: 0.714039080279369
+train_metrics_threshold_05.recall: 0.6577273384415209
+train_metrics_threshold_05.specificity: 0.6247554319843477
+train_metrics_threshold_05.f1: 0.6847273958686081
+train_metrics_threshold_05.auc: 0.6941008586043257
+train_metrics_threshold_05.tp: 9099
+train_metrics_threshold_05.tn: 6067
+train_metrics_threshold_05.fp: 3644
+train_metrics_threshold_05.fn: 4735
+train_metrics_selected_threshold.threshold: 0.5
+train_metrics_selected_threshold.acc: 0.6441282650244213
+train_metrics_selected_threshold.precision: 0.714039080279369
+train_metrics_selected_threshold.recall: 0.6577273384415209
+train_metrics_selected_threshold.specificity: 0.6247554319843477
+train_metrics_selected_threshold.f1: 0.6847273958686081
+train_metrics_selected_threshold.auc: 0.6941008586043257
+train_metrics_selected_threshold.tp: 9099
+train_metrics_selected_threshold.tn: 6067
+train_metrics_selected_threshold.fp: 3644
+train_metrics_selected_threshold.fn: 4735
+training_elapsed_seconds: 10439.36205570004
+total_elapsed_seconds: 10690.267037499929
+training_elapsed_hms: 02:53:59
+total_elapsed_hms: 02:58:10
+selected_threshold_from_validation: 0.5
+threshold_selection_metric: acc
+validation_loss: 0.6494933731081217
+validation_metrics_threshold_05.threshold: 0.5
+validation_metrics_threshold_05.acc: 0.6430948419301165
+validation_metrics_threshold_05.precision: 0.6470926885434658
+validation_metrics_threshold_05.recall: 0.625139043381535
+validation_metrics_threshold_05.specificity: 0.6609513274336283
+validation_metrics_threshold_05.f1: 0.635926449787836
+validation_metrics_threshold_05.auc: 0.6743836256115447
+validation_metrics_threshold_05.tp: 1124
+validation_metrics_threshold_05.tn: 1195
+validation_metrics_threshold_05.fp: 613
+validation_metrics_threshold_05.fn: 674
+validation_metrics_selected_threshold.threshold: 0.5
+validation_metrics_selected_threshold.acc: 0.6430948419301165
+validation_metrics_selected_threshold.precision: 0.6470926885434658
+validation_metrics_selected_threshold.recall: 0.625139043381535
+validation_metrics_selected_threshold.specificity: 0.6609513274336283
+validation_metrics_selected_threshold.f1: 0.635926449787836
+validation_metrics_selected_threshold.auc: 0.6743836256115447
+validation_metrics_selected_threshold.tp: 1124
+validation_metrics_selected_threshold.tn: 1195
+validation_metrics_selected_threshold.fp: 613
+validation_metrics_selected_threshold.fn: 674
+test_loss: 0.6715171130043706
+test_metrics_threshold_05.threshold: 0.5
+test_metrics_threshold_05.acc: 0.6081533313051415
+test_metrics_threshold_05.precision: 0.6064593301435407
+test_metrics_threshold_05.recall: 0.6167883211678832
+test_metrics_threshold_05.specificity: 0.5995130858186245
+test_metrics_threshold_05.f1: 0.6115802171290712
+test_metrics_threshold_05.auc: 0.6395635542958181
+test_metrics_threshold_05.tp: 1014
+test_metrics_threshold_05.tn: 985
+test_metrics_threshold_05.fp: 658
+test_metrics_threshold_05.fn: 630
+test_metrics_selected_threshold.threshold: 0.5
+test_metrics_selected_threshold.acc: 0.6081533313051415
+test_metrics_selected_threshold.precision: 0.6064593301435407
+test_metrics_selected_threshold.recall: 0.6167883211678832
+test_metrics_selected_threshold.specificity: 0.5995130858186245
+test_metrics_selected_threshold.f1: 0.6115802171290712
+test_metrics_selected_threshold.auc: 0.6395635542958181
+test_metrics_selected_threshold.tp: 1014
+test_metrics_selected_threshold.tn: 985
+test_metrics_selected_threshold.fp: 658
+test_metrics_selected_threshold.fn: 630
+config.epochs: 30
+config.batch_size: 8
+config.hidden_dim: 128
+config.num_layers: 3
+config.gat_heads: 4
+config.cross_heads: 4
+config.dropout: 0.1
+config.lr: 0.0003
+config.weight_decay: 0.0001
+config.patience: 8
+config.threshold_metric: acc
+test_predictions_csv: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\test_predictions.csv
+prediction_rows: 3287
+prediction_columns: ['dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction']
+valid_rows: 3287
+invalid_rows: 0
+tp: 1014
+tn: 985
+fp: 658
+fn: 630
+accuracy: 0.60815333
+precision: 0.60645933
+recall: 0.61678832
+specificity: 0.59951309
+f1: 0.61158022
+{"index": 1, "relative_path": "final_metrics.json", "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\final_metrics.json", "size_bytes": 3435, "modified_time": "2026-06-06T18:00:13"}
+{"index": 2, "relative_path": "final_prediction_case_review\\selected_prediction_cases.csv", "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\final_prediction_case_review\\selected_prediction_cases.csv", "size_bytes": 5697, "modified_time": "2026-06-07T23:16:26", "csv_header": ["review_rank", "dataset_index", "assembly_key", "pair_key", "body_one", "body_two", "label", "score", "threshold", "prediction", "pred", "case_type"]}
+{"index": 3, "relative_path": "final_prediction_case_review_v4\\selected_prediction_cases.csv", "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\final_prediction_case_review_v4\\selected_prediction_cases.csv", "size_bytes": 5697, "modified_time": "2026-06-07T23:23:57", "csv_header": ["review_rank", "dataset_index", "assembly_key", "pair_key", "body_one", "body_two", "label", "score", "threshold", "prediction", "pred", "case_type"]}
+{"index": 4, "relative_path": "test_predictions.csv", "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\test_predictions.csv", "size_bytes": 430494, "modified_time": "2026-06-06T18:00:13", "csv_header": ["dataset_index", "assembly_key", "pair_key", "body_one", "body_two", "label", "score", "threshold", "prediction"]}
+{"index": 5, "relative_path": "train_predictions.csv", "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\train_predictions.csv", "size_bytes": 3098743, "modified_time": "2026-06-06T18:00:13", "csv_header": ["dataset_index", "assembly_key", "pair_key", "body_one", "body_two", "label", "score", "threshold", "prediction"]}
+{"index": 6, "relative_path": "train_resolution_summary.json", "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\train_resolution_summary.json", "size_bytes": 341, "modified_time": "2026-06-06T15:02:08"}
+{"index": 7, "relative_path": "training_history.csv", "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\training_history.csv", "size_bytes": 3738, "modified_time": "2026-06-06T17:56:07", "csv_header": ["epoch", "train_loss", "train_acc", "val_loss", "val_acc_05", "val_f1_05", "val_auc", "epoch_elapsed_seconds"]}
+{"index": 8, "relative_path": "validation_predictions.csv", "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\validation_predictions.csv", "size_bytes": 471488, "modified_time": "2026-06-06T18:00:13", "csv_header": ["dataset_index", "assembly_key", "pair_key", "body_one", "body_two", "label", "score", "threshold", "prediction"]}

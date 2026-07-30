@@ -1,0 +1,14 @@
+{
+  "split": "train",
+  "source_pair_json": "outputs\\pair_index_same_assembly_only\\train_pairs.json",
+  "source_count": 23715,
+  "resolved_count": 23545,
+  "positive_count": 13834,
+  "negative_count": 9711,
+  "skip_counts": {
+    "too_many_faces": 170
+  },
+  "max_faces": 512,
+  "max_edges": 10000,
+  "swap_probability": 0.0
+}

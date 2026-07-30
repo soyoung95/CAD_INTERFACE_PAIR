@@ -1,0 +1,40 @@
+MANIFEST: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_rawcoord_full_manifest.csv
+GRAPH: D:\soyoung\cad_uvnet_pair\outputs\uvnet_paper_brep_graphs_rawcoord_full\100218_83ec552f_0000_1.pt
+MANIFEST ROW:
+{
+  "status": "OK",
+  "reason": "",
+  "source_path": "D:\\soyoung\\j1.0.0\\joint\\100218_83ec552f_0000_1.json",
+  "graph_path": "outputs\\uvnet_paper_brep_graphs_rawcoord_full\\100218_83ec552f_0000_1.pt",
+  "num_raw_nodes": "5",
+  "num_raw_links": "4",
+  "num_faces": "3",
+  "num_edges": "2",
+  "x_dim": "49",
+  "edge_attr_dim": "41",
+  "face_uv_grid_shape": "[3, 10, 10, 7]",
+  "edge_u_grid_shape": "[2, 10, 6]",
+  "skipped_face_nodes": "0",
+  "skipped_curve_nodes": "0",
+  "skipped_curves_no_two_faces": "1",
+  "skipped_curves_invalid_grid": "0",
+  "skipped_direct_face_links": "1",
+  "coord_norm": "none",
+  "make_undirected": "True",
+  "traceback": ""
+}
+
+GRAPH ATTRIBUTES
+====================================================================================================
+raw_curve_node_indices: type=Tensor, shape=(2,), dtype=torch.int64
+num_raw_nodes: type=int, value=5
+edge_attr: type=Tensor, shape=(2, 41), dtype=torch.float32
+x: type=Tensor, shape=(3, 49), dtype=torch.float32
+raw_face_node_indices: type=Tensor, shape=(3,), dtype=torch.int64
+edge_u_grid: type=Tensor, shape=(2, 10, 6), dtype=torch.float32
+curve_type_ids: type=Tensor, shape=(2,), dtype=torch.int64
+edge_index: type=Tensor, shape=(2, 2), dtype=torch.int64
+num_raw_links: type=int, value=4
+source_path: type=str, value=D:\soyoung\j1.0.0\joint\100218_83ec552f_0000_1.json
+face_uv_grid: type=Tensor, shape=(3, 10, 10, 7), dtype=torch.float32
+surface_type_ids: type=Tensor, shape=(3,), dtype=torch.int64

@@ -1,0 +1,39 @@
+{
+  "model_names": [
+    "tabular_local_robust",
+    "tabular_point",
+    "tabular_spatial",
+    "geometry_b4",
+    "geometry_local_b16",
+    "geometry_b16"
+  ],
+  "selected_weights": {
+    "tabular_local_robust": 0.25,
+    "tabular_point": 0.4,
+    "tabular_spatial": 0.15,
+    "geometry_b4": 0.1,
+    "geometry_local_b16": 0.1,
+    "geometry_b16": 0.0
+  },
+  "selected_threshold_from_validation": 0.49000000000000005,
+  "selection_metric": "acc",
+  "validation_metrics": {
+    "acc": 0.76697956929873,
+    "balanced_acc": 0.76697956929873,
+    "f1": 0.7594070695553022,
+    "auc": 0.8409947065619302
+  },
+  "test_metrics": {
+    "acc": 0.7384708737864077,
+    "balanced_acc": 0.7384708737864077,
+    "precision": 0.7493654822335025,
+    "recall": 0.716626213592233,
+    "specificity": 0.7603155339805825,
+    "f1": 0.7326302729528535,
+    "auc": 0.826003422801395,
+    "tp": 1181,
+    "tn": 1253,
+    "fp": 395,
+    "fn": 467
+  }
+}

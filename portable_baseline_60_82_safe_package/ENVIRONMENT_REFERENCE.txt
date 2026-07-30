@@ -1,0 +1,11 @@
+Reference environment used in thesis
+
+Python: 3.10.20
+PyTorch: 2.4.0+cu121
+PyTorch Geometric: 2.6.1
+CUDA: 12.1
+OS: Windows
+
+Recommended:
+Use the original cad_interface_pair_env if available.
+If a new environment is needed, install PyTorch/PyG versions matching CUDA 12.1.

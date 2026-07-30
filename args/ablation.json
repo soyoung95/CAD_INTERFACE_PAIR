@@ -1,0 +1,12 @@
+{
+  "fixed_pipeline": true,
+  "experiments": [
+    "full_model",
+    "no_cross_attention",
+    "no_edge_path",
+    "no_grid_cnn",
+    "no_stored_features",
+    "no_auxiliary",
+    "max_pooling"
+  ]
+}

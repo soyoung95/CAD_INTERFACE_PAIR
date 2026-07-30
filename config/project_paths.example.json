@@ -1,0 +1,17 @@
+{
+  "project_name": "CAD_INTERFACE_PAIR",
+  "standalone": true,
+  "train_pairs": "data/pairs/train_pairs.json",
+  "val_pairs": "data/pairs/validation_pairs.json",
+  "test_pairs": "data/pairs/test_pairs.json",
+  "graph_manifest_csv": "data/manifest/graph_manifest.csv",
+  "baseline_checkpoint": "baseline_reference/best_model.pt",
+  "interface_feature_dir": "data/interface_features",
+  "output_root": "outputs",
+  "max_faces": 512,
+  "max_edges": 10000,
+  "baseline_hidden_dim": 128,
+  "baseline_num_layers": 3,
+  "baseline_gat_heads": 4,
+  "baseline_cross_heads": 4
+}

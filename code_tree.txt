@@ -1,0 +1,36 @@
+DATA 볼륨에 대한 폴더 경로의 목록입니다.
+볼륨 일련 번호가 000001BF 764E:7724입니다.
+D:\REPRO_TEST\PORTABLE_BASELINE_60_82_SAFE_PACKAGE\CODE
+├─gnn
+│      train_pure_uvnet_gatv2_full.py
+│      train_pure_uvnet_gatv2_overfit.py
+│      train_pure_uvnet_gatv2_triplet.py
+│      train_pure_uvnet_gatv2_triplet_post_cross.py
+│      train_uvnet_gatv2_feature_fusion_full.py
+│      train_uvnet_gatv2_feature_fusion_overfit.py
+│      train_uvnet_gatv2_no_edge_features_full.py
+│      train_uvnet_gatv2_type_fusion_full.py
+│      train_uvnet_gatv2_type_fusion_no_cross_full.py
+│      train_uvnet_gatv2_type_fusion_overfit.py
+│      train_uvnet_geometry_face_local_classifier.py
+│      train_uvnet_geometry_face_local_precross_classifier.py
+│      train_uvnet_geometry_face_local_weightloss_classifier.py
+│      train_uvnet_geometry_face_local_weightloss_classifier.py.bak_indent_fix
+│      train_uvnet_geometry_local_aux_classifier_fast.py
+│      train_uvnet_geometry_local_interface_classifier.py
+│      train_uvnet_geometry_pair_classifier_fast.py
+│      train_uvnet_interface_pair_classifier.py
+│      train_uvnet_joint_local_aux_classifier.py
+│      train_uvnet_joint_local_aux_classifier_fast.py
+│      train_uvnet_pairmatch_aux_classifier.py
+│      train_uvnet_paper_pair_classifier.py
+│      train_uvnet_paper_pair_classifier.py.backup_before_train_metrics_20260605_194429
+│      train_uvnet_paper_pair_classifier_ablation.py
+│      train_uvnet_paper_pair_classifier_backup_before_train_metrics.py
+│      train_uvnet_paper_pair_classifier_before_timing.py
+│      train_uvnet_paper_pair_classifier_v2.py
+│      train_uvnet_type_fusion_no_gatv2_full.py
+│      
+└─scripts
+        audit_coordinate_normalization.py
+        

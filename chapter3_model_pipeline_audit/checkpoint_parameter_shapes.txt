@@ -1,0 +1,221 @@
+CHECKPOINT: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\best_model.pt
+
+TOP-LEVEL KEYS:
+model_state_dict
+epoch
+val_acc_05
+val_auc
+args
+
+RELEVANT PARAMETER SHAPES
+==============================================================================================================
+classifier.0.bias
+    shape=(256,), dtype=torch.float32
+classifier.0.weight
+    shape=(256, 512), dtype=torch.float32
+classifier.3.bias
+    shape=(128,), dtype=torch.float32
+classifier.3.weight
+    shape=(128, 256), dtype=torch.float32
+classifier.6.bias
+    shape=(1,), dtype=torch.float32
+classifier.6.weight
+    shape=(1, 128), dtype=torch.float32
+cross_attention.in_proj_bias
+    shape=(384,), dtype=torch.float32
+cross_attention.in_proj_weight
+    shape=(384, 128), dtype=torch.float32
+cross_attention.out_proj.bias
+    shape=(128,), dtype=torch.float32
+cross_attention.out_proj.weight
+    shape=(128, 128), dtype=torch.float32
+cross_norm_a.bias
+    shape=(128,), dtype=torch.float32
+cross_norm_a.weight
+    shape=(128,), dtype=torch.float32
+cross_norm_b.bias
+    shape=(128,), dtype=torch.float32
+cross_norm_b.weight
+    shape=(128,), dtype=torch.float32
+encoder.edge_cnn.network.0.bias
+    shape=(32,), dtype=torch.float32
+encoder.edge_cnn.network.0.weight
+    shape=(32, 6, 3), dtype=torch.float32
+encoder.edge_cnn.network.1.bias
+    shape=(32,), dtype=torch.float32
+encoder.edge_cnn.network.1.weight
+    shape=(32,), dtype=torch.float32
+encoder.edge_cnn.network.3.bias
+    shape=(64,), dtype=torch.float32
+encoder.edge_cnn.network.3.weight
+    shape=(64, 32, 3), dtype=torch.float32
+encoder.edge_cnn.network.4.bias
+    shape=(64,), dtype=torch.float32
+encoder.edge_cnn.network.4.weight
+    shape=(64,), dtype=torch.float32
+encoder.edge_cnn.network.6.bias
+    shape=(128,), dtype=torch.float32
+encoder.edge_cnn.network.6.weight
+    shape=(128, 64, 3), dtype=torch.float32
+encoder.edge_cnn.network.7.bias
+    shape=(128,), dtype=torch.float32
+encoder.edge_cnn.network.7.weight
+    shape=(128,), dtype=torch.float32
+encoder.edge_fusion.0.bias
+    shape=(128,), dtype=torch.float32
+encoder.edge_fusion.0.weight
+    shape=(128, 135), dtype=torch.float32
+encoder.edge_fusion.1.bias
+    shape=(128,), dtype=torch.float32
+encoder.edge_fusion.1.weight
+    shape=(128,), dtype=torch.float32
+encoder.face_cnn.network.0.bias
+    shape=(32,), dtype=torch.float32
+encoder.face_cnn.network.0.weight
+    shape=(32, 7, 3, 3), dtype=torch.float32
+encoder.face_cnn.network.1.bias
+    shape=(32,), dtype=torch.float32
+encoder.face_cnn.network.1.weight
+    shape=(32,), dtype=torch.float32
+encoder.face_cnn.network.3.bias
+    shape=(64,), dtype=torch.float32
+encoder.face_cnn.network.3.weight
+    shape=(64, 32, 3, 3), dtype=torch.float32
+encoder.face_cnn.network.4.bias
+    shape=(64,), dtype=torch.float32
+encoder.face_cnn.network.4.weight
+    shape=(64,), dtype=torch.float32
+encoder.face_cnn.network.6.bias
+    shape=(128,), dtype=torch.float32
+encoder.face_cnn.network.6.weight
+    shape=(128, 64, 3, 3), dtype=torch.float32
+encoder.face_cnn.network.7.bias
+    shape=(128,), dtype=torch.float32
+encoder.face_cnn.network.7.weight
+    shape=(128,), dtype=torch.float32
+encoder.face_fusion.0.bias
+    shape=(128,), dtype=torch.float32
+encoder.face_fusion.0.weight
+    shape=(128, 137), dtype=torch.float32
+encoder.face_fusion.1.bias
+    shape=(128,), dtype=torch.float32
+encoder.face_fusion.1.weight
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.0.att
+    shape=(1, 4, 32), dtype=torch.float32
+encoder.gat_layers.0.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.0.lin_edge.weight
+    shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.0.lin_l.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.0.lin_l.weight
+    shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.0.lin_r.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.0.lin_r.weight
+    shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.1.att
+    shape=(1, 4, 32), dtype=torch.float32
+encoder.gat_layers.1.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.1.lin_edge.weight
+    shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.1.lin_l.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.1.lin_l.weight
+    shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.1.lin_r.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.1.lin_r.weight
+    shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.2.att
+    shape=(1, 4, 32), dtype=torch.float32
+encoder.gat_layers.2.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.2.lin_edge.weight
+    shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.2.lin_l.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.2.lin_l.weight
+    shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.2.lin_r.bias
+    shape=(128,), dtype=torch.float32
+encoder.gat_layers.2.lin_r.weight
+    shape=(128, 128), dtype=torch.float32
+
+ALL PARAMETER SHAPES
+==============================================================================================================
+classifier.0.bias: shape=(256,), dtype=torch.float32
+classifier.0.weight: shape=(256, 512), dtype=torch.float32
+classifier.3.bias: shape=(128,), dtype=torch.float32
+classifier.3.weight: shape=(128, 256), dtype=torch.float32
+classifier.6.bias: shape=(1,), dtype=torch.float32
+classifier.6.weight: shape=(1, 128), dtype=torch.float32
+cross_attention.in_proj_bias: shape=(384,), dtype=torch.float32
+cross_attention.in_proj_weight: shape=(384, 128), dtype=torch.float32
+cross_attention.out_proj.bias: shape=(128,), dtype=torch.float32
+cross_attention.out_proj.weight: shape=(128, 128), dtype=torch.float32
+cross_norm_a.bias: shape=(128,), dtype=torch.float32
+cross_norm_a.weight: shape=(128,), dtype=torch.float32
+cross_norm_b.bias: shape=(128,), dtype=torch.float32
+cross_norm_b.weight: shape=(128,), dtype=torch.float32
+encoder.edge_cnn.network.0.bias: shape=(32,), dtype=torch.float32
+encoder.edge_cnn.network.0.weight: shape=(32, 6, 3), dtype=torch.float32
+encoder.edge_cnn.network.1.bias: shape=(32,), dtype=torch.float32
+encoder.edge_cnn.network.1.weight: shape=(32,), dtype=torch.float32
+encoder.edge_cnn.network.3.bias: shape=(64,), dtype=torch.float32
+encoder.edge_cnn.network.3.weight: shape=(64, 32, 3), dtype=torch.float32
+encoder.edge_cnn.network.4.bias: shape=(64,), dtype=torch.float32
+encoder.edge_cnn.network.4.weight: shape=(64,), dtype=torch.float32
+encoder.edge_cnn.network.6.bias: shape=(128,), dtype=torch.float32
+encoder.edge_cnn.network.6.weight: shape=(128, 64, 3), dtype=torch.float32
+encoder.edge_cnn.network.7.bias: shape=(128,), dtype=torch.float32
+encoder.edge_cnn.network.7.weight: shape=(128,), dtype=torch.float32
+encoder.edge_fusion.0.bias: shape=(128,), dtype=torch.float32
+encoder.edge_fusion.0.weight: shape=(128, 135), dtype=torch.float32
+encoder.edge_fusion.1.bias: shape=(128,), dtype=torch.float32
+encoder.edge_fusion.1.weight: shape=(128,), dtype=torch.float32
+encoder.face_cnn.network.0.bias: shape=(32,), dtype=torch.float32
+encoder.face_cnn.network.0.weight: shape=(32, 7, 3, 3), dtype=torch.float32
+encoder.face_cnn.network.1.bias: shape=(32,), dtype=torch.float32
+encoder.face_cnn.network.1.weight: shape=(32,), dtype=torch.float32
+encoder.face_cnn.network.3.bias: shape=(64,), dtype=torch.float32
+encoder.face_cnn.network.3.weight: shape=(64, 32, 3, 3), dtype=torch.float32
+encoder.face_cnn.network.4.bias: shape=(64,), dtype=torch.float32
+encoder.face_cnn.network.4.weight: shape=(64,), dtype=torch.float32
+encoder.face_cnn.network.6.bias: shape=(128,), dtype=torch.float32
+encoder.face_cnn.network.6.weight: shape=(128, 64, 3, 3), dtype=torch.float32
+encoder.face_cnn.network.7.bias: shape=(128,), dtype=torch.float32
+encoder.face_cnn.network.7.weight: shape=(128,), dtype=torch.float32
+encoder.face_fusion.0.bias: shape=(128,), dtype=torch.float32
+encoder.face_fusion.0.weight: shape=(128, 137), dtype=torch.float32
+encoder.face_fusion.1.bias: shape=(128,), dtype=torch.float32
+encoder.face_fusion.1.weight: shape=(128,), dtype=torch.float32
+encoder.gat_layers.0.att: shape=(1, 4, 32), dtype=torch.float32
+encoder.gat_layers.0.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.0.lin_edge.weight: shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.0.lin_l.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.0.lin_l.weight: shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.0.lin_r.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.0.lin_r.weight: shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.1.att: shape=(1, 4, 32), dtype=torch.float32
+encoder.gat_layers.1.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.1.lin_edge.weight: shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.1.lin_l.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.1.lin_l.weight: shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.1.lin_r.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.1.lin_r.weight: shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.2.att: shape=(1, 4, 32), dtype=torch.float32
+encoder.gat_layers.2.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.2.lin_edge.weight: shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.2.lin_l.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.2.lin_l.weight: shape=(128, 128), dtype=torch.float32
+encoder.gat_layers.2.lin_r.bias: shape=(128,), dtype=torch.float32
+encoder.gat_layers.2.lin_r.weight: shape=(128, 128), dtype=torch.float32
+encoder.norm_layers.0.bias: shape=(128,), dtype=torch.float32
+encoder.norm_layers.0.weight: shape=(128,), dtype=torch.float32
+encoder.norm_layers.1.bias: shape=(128,), dtype=torch.float32
+encoder.norm_layers.1.weight: shape=(128,), dtype=torch.float32
+encoder.norm_layers.2.bias: shape=(128,), dtype=torch.float32
+encoder.norm_layers.2.weight: shape=(128,), dtype=torch.float32

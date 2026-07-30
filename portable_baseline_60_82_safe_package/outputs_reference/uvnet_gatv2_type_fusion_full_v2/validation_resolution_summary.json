@@ -1,0 +1,14 @@
+{
+  "split": "validation",
+  "source_pair_json": "outputs\\pair_index_same_assembly_only\\validation_pairs.json",
+  "source_count": 3622,
+  "resolved_count": 3606,
+  "positive_count": 1798,
+  "negative_count": 1808,
+  "skip_counts": {
+    "too_many_faces": 16
+  },
+  "max_faces": 512,
+  "max_edges": 10000,
+  "swap_probability": 0.0
+}

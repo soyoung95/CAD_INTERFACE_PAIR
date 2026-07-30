@@ -1,0 +1,10 @@
+﻿category,status,experiments
+GATv2 제거,FOUND,uvnet_type_fusion_no_gatv2_full_v1
+Cross-Attention 제거,FOUND,uvnet_gatv2_type_fusion_no_cross_full_v1
+Edge 경로 제거,FOUND,uvnet_gatv2_no_edge_features_full_v1
+유형 특징 제거,FOUND,pure_uvnet_gatv2 | pure_uvnet_gatv2_full_v1 | pure_uvnet_gatv2_triplet_post_cross_v1 | pure_uvnet_gatv2_triplet_pre_cross_v1
+Balanced Sampling 제거,FOUND,uvnet_gatv2_type_fusion_no_balanced_v1
+입력 순서 교환,FOUND,uvnet_gatv2_type_fusion_full_swap05_v1
+전체 특징 결합,FOUND,uvnet_gatv2_feature_fusion_full_v1
+UV CNN 제거,MISSING,
+Pooling 비교,MISSING,

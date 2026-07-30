@@ -1,0 +1,36 @@
+{
+  "project_root": "D:\\soyoung\\CAD_INTERFACE_PAIR",
+  "standalone": true,
+  "pair_summaries": {
+    "train_pairs.json": {
+      "rows": 23715,
+      "positive": 13950,
+      "negative": 9765,
+      "invalid_label": 0
+    },
+    "validation_pairs.json": {
+      "rows": 3622,
+      "positive": 1811,
+      "negative": 1811,
+      "invalid_label": 0
+    },
+    "test_pairs.json": {
+      "rows": 3296,
+      "positive": 1648,
+      "negative": 1648,
+      "invalid_label": 0
+    }
+  },
+  "unique_body_count": 22664,
+  "manifest_row_count": 22664,
+  "copied_graph_count": 22664,
+  "existing_graph_count": 0,
+  "total_graph_bytes": 3861554835,
+  "total_graph_gib": 3.5963531909510493,
+  "baseline_checkpoint_copied": true,
+  "reference_files": {
+    "final_metrics.json": "baseline_reference\\final_metrics.json",
+    "training_history.csv": "baseline_reference\\training_history.csv"
+  },
+  "external_data_dependencies": []
+}

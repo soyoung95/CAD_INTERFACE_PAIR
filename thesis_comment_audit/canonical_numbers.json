@@ -1,0 +1,73 @@
+{
+  "accuracy": 60.81533313051415,
+  "precision": 60.64593301435407,
+  "recall": 61.67883211678832,
+  "specificity": 59.95130858186245,
+  "f1": 61.158021712907114,
+  "auc": 63.95635542958181,
+  "threshold": 0.5,
+  "pair_summaries": [
+    {
+      "split": "train",
+      "path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\train_pairs.json",
+      "records": 23715,
+      "unique_pairs": 23715,
+      "positive": 13950,
+      "negative": 9765,
+      "assemblies": 2120,
+      "bodies": 18145,
+      "missing_assembly_rows": 0,
+      "missing_body_rows": 0,
+      "duplicate_pairs": 0,
+      "reversed_duplicates": 0,
+      "full_nC2_assemblies": 574,
+      "median_pair_coverage": 0.3333333333333333,
+      "mean_pair_coverage": 0.4970045740052812
+    },
+    {
+      "split": "validation",
+      "path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\validation_pairs.json",
+      "records": 3622,
+      "unique_pairs": 3622,
+      "positive": 1811,
+      "negative": 1811,
+      "assemblies": 265,
+      "bodies": 2331,
+      "missing_assembly_rows": 0,
+      "missing_body_rows": 0,
+      "duplicate_pairs": 0,
+      "reversed_duplicates": 0,
+      "full_nC2_assemblies": 65,
+      "median_pair_coverage": 0.3333333333333333,
+      "mean_pair_coverage": 0.49161785512978173
+    },
+    {
+      "split": "test",
+      "path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\pair_index_same_assembly_only\\test_pairs.json",
+      "records": 3296,
+      "unique_pairs": 3296,
+      "positive": 1648,
+      "negative": 1648,
+      "assemblies": 265,
+      "bodies": 2188,
+      "missing_assembly_rows": 0,
+      "missing_body_rows": 0,
+      "duplicate_pairs": 0,
+      "reversed_duplicates": 0,
+      "full_nC2_assemblies": 77,
+      "median_pair_coverage": 0.4,
+      "mean_pair_coverage": 0.5325747000338102
+    }
+  ],
+  "threshold_result": {
+    "best_validation_accuracy": 0.6430948419301165,
+    "best_accuracy_thresholds": [
+      0.499,
+      0.5
+    ],
+    "near_best_min": 0.494,
+    "near_best_max": 0.502,
+    "best_f1_threshold": 0.372,
+    "best_balanced_accuracy_threshold": 0.499
+  }
+}

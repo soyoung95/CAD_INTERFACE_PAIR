@@ -1,0 +1,4 @@
+﻿split,total_pairs,positive_pairs,negative_pairs,tp,tn,fp,fn
+Train,23545,13834,9711,9099,6067,3644,4735
+Validation,3606,1798,1808,1124,1195,613,674
+Test,3287,1644,1643,1014,985,658,630

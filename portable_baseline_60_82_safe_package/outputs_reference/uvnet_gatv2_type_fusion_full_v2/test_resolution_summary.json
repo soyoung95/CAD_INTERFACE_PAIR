@@ -1,0 +1,14 @@
+{
+  "split": "test",
+  "source_pair_json": "outputs\\pair_index_same_assembly_only\\test_pairs.json",
+  "source_count": 3296,
+  "resolved_count": 3287,
+  "positive_count": 1644,
+  "negative_count": 1643,
+  "skip_counts": {
+    "too_many_faces": 9
+  },
+  "max_faces": 512,
+  "max_edges": 10000,
+  "swap_probability": 0.0
+}

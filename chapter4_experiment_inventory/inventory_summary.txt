@@ -1,0 +1,72 @@
+CHAPTER 4 EXPERIMENT INVENTORY
+==============================================================================================================
+Baseline accuracy: 0.60815333 (60.8153%)
+Baseline F1-score: 0.61158022 (61.1580%)
+Experiments checked: 143
+Ablation candidates: 9
+Better than baseline: 52
+Directly comparable: 14
+Exact duplicate groups: 0
+
+TOP 30 RESULTS
+--------------------------------------------------------------------------------------------------------------
+[01] acc=76.1833% f1=74.3548% comparable=REVIEW category=unclassified name=pair_mlp_rankloss_point_v1_w01
+     D:\soyoung\cad_uvnet_pair\outputs\pair_mlp_rankloss_point_v1_w01
+[02] acc=76.0922% f1=73.4501% comparable=REVIEW category=unclassified name=pair_mlp_rankloss_point_v1_w05
+     D:\soyoung\cad_uvnet_pair\outputs\pair_mlp_rankloss_point_v1_w05
+[03] acc=76.0619% f1=74.4412% comparable=REVIEW category=unclassified name=pair_mlp_rankloss_point_v1_w005
+     D:\soyoung\cad_uvnet_pair\outputs\pair_mlp_rankloss_point_v1_w005
+[04] acc=76.0619% f1=74.3581% comparable=REVIEW category=unclassified name=pair_mlp_rankloss_point_v1_w02
+     D:\soyoung\cad_uvnet_pair\outputs\pair_mlp_rankloss_point_v1_w02
+[05] acc=73.1796% f1=69.9728% comparable=REVIEW category=unclassified name=tabular_geometry_spatial_mlp_v1_include_samebase
+     D:\soyoung\cad_uvnet_pair\outputs\tabular_geometry_spatial_mlp_v1_include_samebase
+[06] acc=72.9672% f1=70.0303% comparable=REVIEW category=unclassified name=tabular_geometry_spatial_point_local_mlp_v1_include_samebase
+     D:\soyoung\cad_uvnet_pair\outputs\tabular_geometry_spatial_point_local_mlp_v1_include_samebase
+[07] acc=72.9066% f1=69.1537% comparable=REVIEW category=unclassified name=tabular_spatial_only_mlp_v1_include_samebase
+     D:\soyoung\cad_uvnet_pair\outputs\tabular_spatial_only_mlp_v1_include_samebase
+[08] acc=72.8762% f1=70.9363% comparable=REVIEW category=unclassified name=tabular_geometry_spatial_point_mlp_v1_include_samebase
+     D:\soyoung\cad_uvnet_pair\outputs\tabular_geometry_spatial_point_mlp_v1_include_samebase
+[09] acc=72.4515% f1=69.6929% comparable=REVIEW category=unclassified name=tabular_geometry_spatial_point_local_robust_mlp_v1_include_samebase
+     D:\soyoung\cad_uvnet_pair\outputs\tabular_geometry_spatial_point_local_robust_mlp_v1_include_samebase
+[10] acc=67.6605% f1=69.4628% comparable=NO category=unclassified name=cad_interface_pair_v1
+     D:\soyoung\CAD_INTERFACE_PAIR\outputs\cad_interface_pair_v1
+[11] acc=64.1923% f1=68.4196% comparable=NO category=unclassified name=cad_interface_pair_pose_invariant_aux7_v1
+     D:\soyoung\CAD_INTERFACE_PAIR\outputs\cad_interface_pair_pose_invariant_aux7_v1
+[12] acc=63.7743% f1=67.5543% comparable=REVIEW category=unclassified name=geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1
+     D:\soyoung\cad_uvnet_pair\outputs\geometry_local_aux_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1
+[13] acc=63.7743% f1=66.8517% comparable=REVIEW category=unclassified name=geometry_paircls_h128_b4_ep30_lr5e4_fast_noamp_gpu1
+     D:\soyoung\cad_uvnet_pair\outputs\geometry_paircls_h128_b4_ep30_lr5e4_fast_noamp_gpu1
+[14] acc=63.3333% f1=66.4634% comparable=REVIEW category=unclassified name=geometry_local_aux_smoke_ep1_b8_gpu0_w005
+     D:\soyoung\cad_uvnet_pair\outputs\geometry_local_aux_smoke_ep1_b8_gpu0_w005
+[15] acc=62.9854% f1=64.3900% comparable=REVIEW category=unclassified name=joint_local_aux_face_curvecurve_h128_b4_ep30_lr5e4_w005_fast_noamp
+     D:\soyoung\cad_uvnet_pair\outputs\joint_local_aux_face_curvecurve_h128_b4_ep30_lr5e4_w005_fast_noamp
+[16] acc=62.9551% f1=63.5848% comparable=REVIEW category=unclassified name=geometry_paircls_h128_b16_ep30_lr5e4_fast_noamp_gpu0
+     D:\soyoung\cad_uvnet_pair\outputs\geometry_paircls_h128_b16_ep30_lr5e4_fast_noamp_gpu0
+[17] acc=62.7427% f1=63.9460% comparable=REVIEW category=unclassified name=trial006_h128_heads8_cross8_b32_lr0p001_d0p1
+     D:\soyoung\cad_uvnet_pair\outputs\random_hp_geometry_search_professor\trial006_h128_heads8_cross8_b32_lr0p001_d0p1
+[18] acc=62.4697% f1=66.1003% comparable=REVIEW category=unclassified name=trial009_h128_heads8_cross8_b64_lr0p001_d0p1
+     D:\soyoung\cad_uvnet_pair\outputs\random_hp_geometry_search_professor\trial009_h128_heads8_cross8_b64_lr0p001_d0p1
+[19] acc=62.4393% f1=66.0636% comparable=REVIEW category=unclassified name=ablation_face_only_h128_b4_ep30_lr5e4
+     D:\soyoung\cad_uvnet_pair\outputs\ablation_face_only_h128_b4_ep30_lr5e4
+[20] acc=62.3786% f1=67.2131% comparable=REVIEW category=unclassified name=trial008_h128_heads8_cross8_b128_lr0p001_d0p1
+     D:\soyoung\cad_uvnet_pair\outputs\random_hp_geometry_search_professor\trial008_h128_heads8_cross8_b128_lr0p001_d0p1
+[21] acc=62.3483% f1=60.1093% comparable=REVIEW category=unclassified name=trial024_h128_heads8_cross8_b32_lr0p001_d0
+     D:\soyoung\cad_uvnet_pair\outputs\random_hp_geometry_search_professor\trial024_h128_heads8_cross8_b32_lr0p001_d0
+[22] acc=62.1966% f1=65.5991% comparable=REVIEW category=unclassified name=joint_local_aux_face_curvecurve_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1
+     D:\soyoung\cad_uvnet_pair\outputs\joint_local_aux_face_curvecurve_h128_b16_ep30_lr5e4_w005_fast_noamp_gpu1
+[23] acc=62.0752% f1=64.5892% comparable=REVIEW category=unclassified name=face_local_h128_b4_ep20_lr5e4_gpu2_w0
+     D:\soyoung\cad_uvnet_pair\outputs\face_local_h128_b4_ep20_lr5e4_gpu2_w0
+[24] acc=62.0752% f1=63.0396% comparable=REVIEW category=unclassified name=geometry_paircls_sameonly_oversample_v1_h128_b4_ep30_lr5e4_fast_noamp_gpu2_w0
+     D:\soyoung\cad_uvnet_pair\outputs\geometry_paircls_sameonly_oversample_v1_h128_b4_ep30_lr5e4_fast_noamp_gpu2_w0
+[25] acc=62.0752% f1=65.9586% comparable=REVIEW category=unclassified name=trial028_h128_heads8_cross8_b64_lr0p001_d0
+     D:\soyoung\cad_uvnet_pair\outputs\random_hp_geometry_search_professor\trial028_h128_heads8_cross8_b64_lr0p001_d0
+[26] acc=61.9842% f1=63.2444% comparable=REVIEW category=unclassified name=joint_local_aux_face_curvecurve_h128_b16_ep30_lr5e4_w001_fast_noamp_gpu1
+     D:\soyoung\cad_uvnet_pair\outputs\joint_local_aux_face_curvecurve_h128_b16_ep30_lr5e4_w001_fast_noamp_gpu1
+[27] acc=61.9842% f1=61.4343% comparable=REVIEW category=unclassified name=trial004_h128_heads8_cross8_b32_lr0p0001_d0
+     D:\soyoung\cad_uvnet_pair\outputs\random_hp_geometry_search_professor\trial004_h128_heads8_cross8_b32_lr0p0001_d0
+[28] acc=61.9235% f1=65.9984% comparable=REVIEW category=unclassified name=pairmatch_aux_h128_b4_ep30_lr5e4_top16_aux05
+     D:\soyoung\cad_uvnet_pair\outputs\pairmatch_aux_h128_b4_ep30_lr5e4_top16_aux05
+[29] acc=61.8629% f1=64.6612% comparable=REVIEW category=unclassified name=joint_local_aux_face_curvecurve_h128_b32_ep20_lr5e4_w005_fast_noamp_gpu0
+     D:\soyoung\cad_uvnet_pair\outputs\joint_local_aux_face_curvecurve_h128_b32_ep20_lr5e4_w005_fast_noamp_gpu0
+[30] acc=61.8629% f1=60.4094% comparable=REVIEW category=unclassified name=tabular_geometry_spatial_point_mlp_v1_exclude_samebase
+     D:\soyoung\cad_uvnet_pair\outputs\tabular_geometry_spatial_point_mlp_v1_exclude_samebase

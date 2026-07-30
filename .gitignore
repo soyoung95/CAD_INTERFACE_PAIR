@@ -1,0 +1,65 @@
+# Python 임시 파일
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# 가상환경
+.venv/
+venv/
+env/
+conda_envs/
+
+# 학습 모델 및 체크포인트
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# 대용량 배열 및 직렬화 파일
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+
+# 실행 결과
+outputs/
+output/
+work/
+logs/
+runs/
+checkpoints/
+wandb/
+
+# 전처리 데이터 및 원본 데이터셋
+joint/
+dataset/
+datasets/
+raw/
+data/raw/
+
+# 압축 파일
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.gz
+
+# 로그 및 임시 파일
+*.log
+*.tmp
+*.temp
+
+# 운영체제 파일
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,9 @@
+{
+  "train_pairs": "data/pairs/train_pairs.json",
+  "val_pairs": "data/pairs/validation_pairs.json",
+  "test_pairs": "data/pairs/test_pairs.json",
+  "graph_manifest_csv": "data/manifest/graph_manifest.csv",
+  "baseline_checkpoint": "pretrained/pure_uvnet_gatv2/best_model.pt",
+  "interface_feature_dir": "data/interface_features",
+  "output_root": "outputs"
+}

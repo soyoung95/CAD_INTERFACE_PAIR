@@ -1,0 +1,129 @@
+[
+  {
+    "index": 1,
+    "relative_path": "final_metrics.json",
+    "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\final_metrics.json",
+    "size_bytes": 3435,
+    "modified_time": "2026-06-06T18:00:13"
+  },
+  {
+    "index": 2,
+    "relative_path": "final_prediction_case_review\\selected_prediction_cases.csv",
+    "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\final_prediction_case_review\\selected_prediction_cases.csv",
+    "size_bytes": 5697,
+    "modified_time": "2026-06-07T23:16:26",
+    "csv_header": [
+      "review_rank",
+      "dataset_index",
+      "assembly_key",
+      "pair_key",
+      "body_one",
+      "body_two",
+      "label",
+      "score",
+      "threshold",
+      "prediction",
+      "pred",
+      "case_type"
+    ]
+  },
+  {
+    "index": 3,
+    "relative_path": "final_prediction_case_review_v4\\selected_prediction_cases.csv",
+    "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\final_prediction_case_review_v4\\selected_prediction_cases.csv",
+    "size_bytes": 5697,
+    "modified_time": "2026-06-07T23:23:57",
+    "csv_header": [
+      "review_rank",
+      "dataset_index",
+      "assembly_key",
+      "pair_key",
+      "body_one",
+      "body_two",
+      "label",
+      "score",
+      "threshold",
+      "prediction",
+      "pred",
+      "case_type"
+    ]
+  },
+  {
+    "index": 4,
+    "relative_path": "test_predictions.csv",
+    "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\test_predictions.csv",
+    "size_bytes": 430494,
+    "modified_time": "2026-06-06T18:00:13",
+    "csv_header": [
+      "dataset_index",
+      "assembly_key",
+      "pair_key",
+      "body_one",
+      "body_two",
+      "label",
+      "score",
+      "threshold",
+      "prediction"
+    ]
+  },
+  {
+    "index": 5,
+    "relative_path": "train_predictions.csv",
+    "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\train_predictions.csv",
+    "size_bytes": 3098743,
+    "modified_time": "2026-06-06T18:00:13",
+    "csv_header": [
+      "dataset_index",
+      "assembly_key",
+      "pair_key",
+      "body_one",
+      "body_two",
+      "label",
+      "score",
+      "threshold",
+      "prediction"
+    ]
+  },
+  {
+    "index": 6,
+    "relative_path": "train_resolution_summary.json",
+    "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\train_resolution_summary.json",
+    "size_bytes": 341,
+    "modified_time": "2026-06-06T15:02:08"
+  },
+  {
+    "index": 7,
+    "relative_path": "training_history.csv",
+    "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\training_history.csv",
+    "size_bytes": 3738,
+    "modified_time": "2026-06-06T17:56:07",
+    "csv_header": [
+      "epoch",
+      "train_loss",
+      "train_acc",
+      "val_loss",
+      "val_acc_05",
+      "val_f1_05",
+      "val_auc",
+      "epoch_elapsed_seconds"
+    ]
+  },
+  {
+    "index": 8,
+    "relative_path": "validation_predictions.csv",
+    "absolute_path": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2\\validation_predictions.csv",
+    "size_bytes": 471488,
+    "modified_time": "2026-06-06T18:00:13",
+    "csv_header": [
+      "dataset_index",
+      "assembly_key",
+      "pair_key",
+      "body_one",
+      "body_two",
+      "label",
+      "score",
+      "threshold",
+      "prediction"
+    ]
+  }
+]

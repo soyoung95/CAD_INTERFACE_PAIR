@@ -1,0 +1,11 @@
+﻿path,type,exists
+code\gnn\train_uvnet_gatv2_type_fusion_full.py,required,True
+data\pairs\train_pairs.json,required,True
+data\pairs\validation_pairs.json,required,True
+data\pairs\test_pairs.json,required,True
+data\manifest\graph_manifest_relative.csv,required,True
+outputs_reference\uvnet_gatv2_type_fusion_full_v2\final_metrics.json,required,True
+outputs_reference\uvnet_gatv2_type_fusion_full_v2\validation_predictions.csv,required,True
+outputs_reference\uvnet_gatv2_type_fusion_full_v2\test_predictions.csv,required,True
+outputs_reference\uvnet_gatv2_type_fusion_full_v2\best_model.pt,recommended,True
+data/graphs/*.pt,required,True

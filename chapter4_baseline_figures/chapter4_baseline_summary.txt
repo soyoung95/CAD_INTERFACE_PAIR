@@ -1,0 +1,44 @@
+CHAPTER 4 BASELINE SUMMARY
+================================================================================
+Baseline directory: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2
+Best epoch: 19
+Selected threshold: 0.5
+Training elapsed time: 02:53:59
+Total elapsed time: 02:58:10
+
+TEST METRICS
+--------------------------------------------------------------------------------
+Accuracy: 0.6081533313051415
+Precision: 0.6064593301435407
+Recall: 0.6167883211678832
+Specificity: 0.5995130858186245
+F1-score: 0.6115802171290712
+AUC: 0.6395635542958181
+
+TEST CONFUSION MATRIX
+--------------------------------------------------------------------------------
+TP: 1014
+TN: 985
+FP: 658
+FN: 630
+
+DATA COUNTS
+--------------------------------------------------------------------------------
+     split  total_pairs  positive_pairs  negative_pairs   tp   tn   fp   fn
+     Train        23545           13834            9711 9099 6067 3644 4735
+Validation         3606            1798            1808 1124 1195  613  674
+      Test         3287            1644            1643 1014  985  658  630
+
+RESOLUTION SUMMARY
+--------------------------------------------------------------------------------
+                       key                                                  value
+                     split                                                  train
+          source_pair_json outputs\pair_index_same_assembly_only\train_pairs.json
+              source_count                                                  23715
+            resolved_count                                                  23545
+            positive_count                                                  13834
+            negative_count                                                   9711
+skip_counts.too_many_faces                                                    170
+                 max_faces                                                    512
+                 max_edges                                                  10000
+          swap_probability                                                    0.0

@@ -1,0 +1,495 @@
+
+====================================================================================================
+THESIS FINAL AUDIT
+====================================================================================================
+Project root: D:\soyoung\cad_uvnet_pair
+Pair root: D:\soyoung\CAD_INTERFACE_PAIR\data\pairs
+Run directory: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2
+Threshold: 0.5
+
+====================================================================================================
+1. CROSS-ASSEMBLY NEGATIVE CHECK
+====================================================================================================
+Manifest: D:\soyoung\CAD_INTERFACE_PAIR\data\manifest\graph_manifest_absolute.csv
+Body column: body_id
+Assembly column: None
+Graph path column: graph_path
+Body-to-assembly mappings: 0
+
+File: D:\soyoung\CAD_INTERFACE_PAIR\data\pairs\train_pairs.json
+Total: 23,715
+Positive=13,950, Negative=9,765, Unknown label=0
+Same assembly=23,715 (positive=13,950, negative=9,765)
+Cross assembly=0 (positive=0, negative=0)
+Unresolved assembly=0
+Parsed examples=[('21626_b34008e6_0011_1', '21626_b34008e6_0013_1', 0, '21626_b34008e6', '21626_b34008e6'), ('20798_001765bb_0000_2', '20798_001765bb_0009_2', 0, '20798_001765bb', '20798_001765bb'), ('37160_2a95674a_0060_1', '37160_2a95674a_0076_2', 0, '37160_2a95674a', '37160_2a95674a')]
+
+File: D:\soyoung\CAD_INTERFACE_PAIR\data\pairs\validation_pairs.json
+Total: 3,622
+Positive=1,811, Negative=1,811, Unknown label=0
+Same assembly=3,622 (positive=1,811, negative=1,811)
+Cross assembly=0 (positive=0, negative=0)
+Unresolved assembly=0
+Parsed examples=[('51862_e5f65013_0010_1', '51862_e5f65013_0010_2', 1, '51862_e5f65013', '51862_e5f65013'), ('24048_d731886d_0016_2', '24048_d731886d_0022_2', 0, '24048_d731886d', '24048_d731886d'), ('103481_b27a1cdf_0001_1', '103481_b27a1cdf_0011_2', 1, '103481_b27a1cdf', '103481_b27a1cdf')]
+
+File: D:\soyoung\CAD_INTERFACE_PAIR\data\pairs\test_pairs.json
+Total: 3,296
+Positive=1,648, Negative=1,648, Unknown label=0
+Same assembly=3,296 (positive=1,648, negative=1,648)
+Cross assembly=0 (positive=0, negative=0)
+Unresolved assembly=0
+Parsed examples=[('145132_7aea3b66_0032_1', '145132_7aea3b66_0052_2', 1, '145132_7aea3b66', '145132_7aea3b66'), ('56344_3a89f085_0004_2', '56344_3a89f085_0010_1', 0, '56344_3a89f085', '56344_3a89f085'), ('40688_effe215a_0016_1', '40688_effe215a_0020_1', 0, '40688_effe215a', '40688_effe215a')]
+
+====================================================================================================
+2. FINAL METRICS JSON
+====================================================================================================
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\final_metrics.json
+best_epoch = 19
+train_loss = 0.6323691728869981
+train_metrics_threshold_05.threshold = 0.5
+train_metrics_threshold_05.acc = 0.6441282650244213
+train_metrics_threshold_05.precision = 0.714039080279369
+train_metrics_threshold_05.recall = 0.6577273384415209
+train_metrics_threshold_05.specificity = 0.6247554319843477
+train_metrics_threshold_05.f1 = 0.6847273958686081
+train_metrics_threshold_05.auc = 0.6941008586043257
+train_metrics_threshold_05.tp = 9099
+train_metrics_threshold_05.tn = 6067
+train_metrics_threshold_05.fp = 3644
+train_metrics_threshold_05.fn = 4735
+train_metrics_selected_threshold.threshold = 0.5
+train_metrics_selected_threshold.acc = 0.6441282650244213
+train_metrics_selected_threshold.precision = 0.714039080279369
+train_metrics_selected_threshold.recall = 0.6577273384415209
+train_metrics_selected_threshold.specificity = 0.6247554319843477
+train_metrics_selected_threshold.f1 = 0.6847273958686081
+train_metrics_selected_threshold.auc = 0.6941008586043257
+train_metrics_selected_threshold.tp = 9099
+train_metrics_selected_threshold.tn = 6067
+train_metrics_selected_threshold.fp = 3644
+train_metrics_selected_threshold.fn = 4735
+validation_loss = 0.6494933731081217
+validation_metrics_threshold_05.threshold = 0.5
+validation_metrics_threshold_05.acc = 0.6430948419301165
+validation_metrics_threshold_05.precision = 0.6470926885434658
+validation_metrics_threshold_05.recall = 0.625139043381535
+validation_metrics_threshold_05.specificity = 0.6609513274336283
+validation_metrics_threshold_05.f1 = 0.635926449787836
+validation_metrics_threshold_05.auc = 0.6743836256115447
+validation_metrics_threshold_05.tp = 1124
+validation_metrics_threshold_05.tn = 1195
+validation_metrics_threshold_05.fp = 613
+validation_metrics_threshold_05.fn = 674
+validation_metrics_selected_threshold.threshold = 0.5
+validation_metrics_selected_threshold.acc = 0.6430948419301165
+validation_metrics_selected_threshold.precision = 0.6470926885434658
+validation_metrics_selected_threshold.recall = 0.625139043381535
+validation_metrics_selected_threshold.specificity = 0.6609513274336283
+validation_metrics_selected_threshold.f1 = 0.635926449787836
+validation_metrics_selected_threshold.auc = 0.6743836256115447
+validation_metrics_selected_threshold.tp = 1124
+validation_metrics_selected_threshold.tn = 1195
+validation_metrics_selected_threshold.fp = 613
+validation_metrics_selected_threshold.fn = 674
+test_loss = 0.6715171130043706
+test_metrics_threshold_05.threshold = 0.5
+test_metrics_threshold_05.acc = 0.6081533313051415
+test_metrics_threshold_05.precision = 0.6064593301435407
+test_metrics_threshold_05.recall = 0.6167883211678832
+test_metrics_threshold_05.specificity = 0.5995130858186245
+test_metrics_threshold_05.f1 = 0.6115802171290712
+test_metrics_threshold_05.auc = 0.6395635542958181
+test_metrics_threshold_05.tp = 1014
+test_metrics_threshold_05.tn = 985
+test_metrics_threshold_05.fp = 658
+test_metrics_threshold_05.fn = 630
+test_metrics_selected_threshold.threshold = 0.5
+test_metrics_selected_threshold.acc = 0.6081533313051415
+test_metrics_selected_threshold.precision = 0.6064593301435407
+test_metrics_selected_threshold.recall = 0.6167883211678832
+test_metrics_selected_threshold.specificity = 0.5995130858186245
+test_metrics_selected_threshold.f1 = 0.6115802171290712
+test_metrics_selected_threshold.auc = 0.6395635542958181
+test_metrics_selected_threshold.tp = 1014
+test_metrics_selected_threshold.tn = 985
+test_metrics_selected_threshold.fp = 658
+test_metrics_selected_threshold.fn = 630
+
+====================================================================================================
+3. PREDICTION CSV METRICS
+====================================================================================================
+
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\train_predictions.csv
+Columns: ['dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction']
+Detected: label=label, score=score, prediction=prediction
+Metrics from score threshold 0.5: {'n': 23545, 'tp': 9099, 'tn': 6067, 'fp': 3644, 'fn': 4735, 'accuracy': 0.6441282650244213, 'precision': 0.714039080279369, 'recall': 0.6577273384415209, 'specificity': np.float64(0.6247554319843477), 'f1': 0.6847273958686082, 'auc': 0.6941008586043258}
+Metrics from stored prediction: {'n': 23545, 'tp': 9099, 'tn': 6067, 'fp': 3644, 'fn': 4735, 'accuracy': 0.6441282650244213, 'precision': 0.714039080279369, 'recall': 0.6577273384415209, 'specificity': np.float64(0.6247554319843477), 'f1': 0.6847273958686082, 'auc': 0.6941008586043258}
+
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\validation_predictions.csv
+Columns: ['dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction']
+Detected: label=label, score=score, prediction=prediction
+Metrics from score threshold 0.5: {'n': 3606, 'tp': 1124, 'tn': 1195, 'fp': 613, 'fn': 674, 'accuracy': 0.6430948419301165, 'precision': 0.6470926885434658, 'recall': 0.625139043381535, 'specificity': np.float64(0.6609513274336283), 'f1': 0.635926449787836, 'auc': 0.6743836256115447}
+Metrics from stored prediction: {'n': 3606, 'tp': 1124, 'tn': 1195, 'fp': 613, 'fn': 674, 'accuracy': 0.6430948419301165, 'precision': 0.6470926885434658, 'recall': 0.625139043381535, 'specificity': np.float64(0.6609513274336283), 'f1': 0.635926449787836, 'auc': 0.6743836256115447}
+
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\test_predictions.csv
+Columns: ['dataset_index', 'assembly_key', 'pair_key', 'body_one', 'body_two', 'label', 'score', 'threshold', 'prediction']
+Detected: label=label, score=score, prediction=prediction
+Metrics from score threshold 0.5: {'n': 3287, 'tp': 1014, 'tn': 985, 'fp': 658, 'fn': 630, 'accuracy': 0.6081533313051415, 'precision': 0.6064593301435407, 'recall': 0.6167883211678832, 'specificity': np.float64(0.5995130858186245), 'f1': 0.6115802171290712, 'auc': 0.6395635542958181}
+Metrics from stored prediction: {'n': 3287, 'tp': 1014, 'tn': 985, 'fp': 658, 'fn': 630, 'accuracy': 0.6081533313051415, 'precision': 0.6064593301435407, 'recall': 0.6167883211678832, 'specificity': np.float64(0.5995130858186245), 'f1': 0.6115802171290712, 'auc': 0.6395635542958181}
+
+====================================================================================================
+4. BEST EPOCH
+====================================================================================================
+File: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\training_history.csv
+Columns: ['epoch', 'train_loss', 'train_acc', 'val_loss', 'val_acc_05', 'val_f1_05', 'val_auc', 'epoch_elapsed_seconds']
+Best val_acc_05 (max) = 0.64309484 at epoch 19
+Best val_loss (min) = 0.64842791 at epoch 11
+Best val_auc (max) = 0.67438316 at epoch 19
+Best val_f1_05 (max) = 0.66162669 at epoch 20
+
+====================================================================================================
+5. CHECKPOINT AND MLP STRUCTURE
+====================================================================================================
+Checkpoint: D:\soyoung\cad_uvnet_pair\outputs\uvnet_gatv2_type_fusion_full_v2\best_model.pt
+epoch = 19
+Classifier/MLP candidate weights:
+classifier.0.weight: shape=(256, 512)
+classifier.3.weight: shape=(128, 256)
+classifier.6.weight: shape=(1, 128)
+
+====================================================================================================
+6. GRAPH INPUT SHAPES
+====================================================================================================
+Graph sample: D:\soyoung\CAD_INTERFACE_PAIR\data\graphs\f5\100218_83ec552f_0000_1_6296976882.pt
+x: shape=(3, 49), dtype=torch.float32
+edge_attr: shape=(2, 41), dtype=torch.float32
+edge_index: shape=(2, 2), dtype=torch.int64
+face_uv_grid: shape=(3, 10, 10, 7), dtype=torch.float32
+raw_curve_node_indices: shape=(2,), dtype=torch.int64
+surface_type_ids: shape=(3,), dtype=torch.int64
+curve_type_ids: shape=(2,), dtype=torch.int64
+edge_u_grid: shape=(2, 10, 6), dtype=torch.float32
+raw_face_node_indices: shape=(3,), dtype=torch.int64
+
+====================================================================================================
+7. FACE AND EDGE TYPE DEFINITIONS
+====================================================================================================
+Surface/curve type source lines:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:44: ["surface_type", "surface type", "face_type"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:45: ["curve_type", "curve type", "edge_type"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:89: has_surface = "surface_type" in node
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:90: has_curve = "curve_type" in node
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:171: values.extend(make_one_hot(str(node.get("surface_type", "<UNK>")), surface_vocab))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:187: values.extend(make_one_hot(str(node.get("curve_type", "<UNK>")), curve_vocab))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:219: surface_counter[str(node.get("surface_type", "<UNK>"))] += 1
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:221: curve_counter[str(node.get("curve_type", "<UNK>"))] += 1
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:223: surface_types = ["<UNK>"] + sorted([k for k in surface_counter.keys() if k != "<UNK>"])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:224: curve_types = ["<UNK>"] + sorted([k for k in curve_counter.keys() if k != "<UNK>"])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:227: "surface_type_to_id": {value: idx for idx, value in enumerate(surface_types)},
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:228: "curve_type_to_id": {value: idx for idx, value in enumerate(curve_types)},
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:229: "surface_type_counts": dict(surface_counter),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:230: "curve_type_counts": dict(curve_counter),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:271: surface_vocab = vocab["surface_type_to_id"]
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:272: curve_vocab = vocab["curve_type_to_id"]
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:282: surface_type_ids = []
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:312: surface_type_ids.append(surface_vocab.get(str(node.get("surface_type", "<UNK>")), 0))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:331: curve_type_ids = []
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:378: curve_type_id = curve_vocab.get(str(node.get("curve_type", "<UNK>")), 0)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:388: curve_type_ids.append(curve_type_id)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:395: curve_type_ids.append(curve_type_id)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:439: graph_data.surface_type_ids = torch.tensor(surface_type_ids, dtype=torch.long)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:440: graph_data.curve_type_ids = torch.tensor(curve_type_ids, dtype=torch.long)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:561: "surface_type_to_id": vocab["surface_type_to_id"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:562: "curve_type_to_id": vocab["curve_type_to_id"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:221: def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:228: def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:247: x=extract_face_type_one_hot(raw.face_features),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:248: edge_attr=extract_edge_type_one_hot(raw.edge_features),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:220: def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:227: def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:246: x=extract_face_type_one_hot(raw.face_features),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:247: edge_attr=extract_edge_type_one_hot(raw.edge_features),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:1097: "model_variant": "uvnet_face_type_topology_gatv2_cross_attention_no_edge_features",
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:220: def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:227: def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:246: x=extract_face_type_one_hot(raw.face_features),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:247: edge_attr=extract_edge_type_one_hot(raw.edge_features),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:221: def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:228: def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:247: x=extract_face_type_one_hot(raw.face_features),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:248: edge_attr=extract_edge_type_one_hot(raw.edge_features),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\audit_cad_pair_input_ambiguity.py:204: surface_ids = getattr(graph, 'surface_type_ids', torch.empty(0, dtype=torch.long))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\audit_cad_pair_input_ambiguity.py:205: curve_ids = getattr(graph, 'curve_type_ids', torch.empty(0, dtype=torch.long))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:146: "surface_type_ids",
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:151: "curve_type_ids",
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:158: "face_types": Counter(int(v) for v in surface_ids.reshape(-1).tolist()),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:159: "edge_types": Counter(int(v) for v in curve_ids.reshape(-1).tolist()),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:228: face_type_counts = Counter()
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:229: edge_type_counts = Counter()
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:263: face_type_counts.update(graph_one["face_types"])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:264: face_type_counts.update(graph_two["face_types"])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:265: edge_type_counts.update(graph_one["edge_types"])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:266: edge_type_counts.update(graph_two["edge_types"])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:296: "surface_type_counts": dict(face_type_counts),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:297: "curve_type_counts": dict(edge_type_counts),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:394: "surface_type_l1_distance": categorical_l1_distance(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:395: val_summary["surface_type_counts"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:396: test_summary["surface_type_counts"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:398: "curve_type_l1_distance": categorical_l1_distance(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:399: val_summary["curve_type_counts"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:400: test_summary["curve_type_counts"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:429: print(f"Surface-type L1 distance     : {categorical['surface_type_l1_distance']}")
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\compare_validation_test_distribution.py:430: print(f"Curve-type L1 distance       : {categorical['curve_type_l1_distance']}")
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\inspect_uvnet_feature_composition.py:44: if "surface_type" in node and "points" in node and "normals" in node:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\inspect_uvnet_feature_composition.py:47: if "curve_type" in node and "points" in node and "tangents" in node:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\inspect_uvnet_feature_composition.py:123: "surface_type_ids",
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\inspect_uvnet_feature_composition.py:124: "curve_type_ids",
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\inspect_uvnet_feature_composition.py:182: print(f"Face surface type: {face_node.get('surface_type')}")
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\inspect_uvnet_feature_composition.py:183: print(f"Edge curve type  : {edge_node.get('curve_type')}")
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\inspect_uvnet_feature_composition.py:187: vocab["surface_type_to_id"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\04_validation_and_audit\inspect_uvnet_feature_composition.py:191: vocab["curve_type_to_id"],
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_no_edge_features_full.py:220: def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_no_edge_features_full.py:227: def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_no_edge_features_full.py:246: x=extract_face_type_one_hot(raw.face_features),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_no_edge_features_full.py:247: edge_attr=extract_edge_type_one_hot(raw.edge_features),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_no_edge_features_full.py:1097: "model_variant": "uvnet_face_type_topology_gatv2_cross_attention_no_edge_features",
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_full.py:221: def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_full.py:228: def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_full.py:247: x=extract_face_type_one_hot(raw.face_features),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_full.py:248: edge_attr=extract_edge_type_one_hot(raw.edge_features),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_no_cross_full.py:220: def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_no_cross_full.py:227: def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_no_cross_full.py:246: x=extract_face_type_one_hot(raw.face_features),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_gatv2_type_fusion_no_cross_full.py:247: edge_attr=extract_edge_type_one_hot(raw.edge_features),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py:221: def extract_face_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py:228: def extract_edge_type_one_hot(features: torch.Tensor) -> torch.Tensor:
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py:247: x=extract_face_type_one_hot(raw.face_features),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\gnn\train_uvnet_type_fusion_no_gatv2_full.py:248: edge_attr=extract_edge_type_one_hot(raw.edge_features),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\audit_cad_pair_input_ambiguity.py:204: surface_ids = getattr(graph, 'surface_type_ids', torch.empty(0, dtype=torch.long))
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\audit_cad_pair_input_ambiguity.py:205: curve_ids = getattr(graph, 'curve_type_ids', torch.empty(0, dtype=torch.long))
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\compare_validation_test_distribution.py:146: "surface_type_ids",
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\compare_validation_test_distribution.py:151: "curve_type_ids",
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\compare_validation_test_distribution.py:158: "face_types": Counter(int(v) for v in surface_ids.reshape(-1).tolist()),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\compare_validation_test_distribution.py:159: "edge_types": Counter(int(v) for v in curve_ids.reshape(-1).tolist()),
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\compare_validation_test_distribution.py:228: face_type_counts = Counter()
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\compare_validation_test_distribution.py:229: edge_type_counts = Counter()
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\compare_validation_test_distribution.py:263: face_type_counts.update(graph_one["face_types"])
+D:\soyoung\cad_uvnet_pair\github_uvnet_gnn_joint_prediction\tools\compare_validation_test_distribution.py:264: face_type_counts.update(graph_two["face_types"])
+[INFO] Search result limit reached: 100
+
+====================================================================================================
+8. MODEL SELECTION AND THRESHOLD
+====================================================================================================
+Checkpoint and threshold source lines:
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:86: "best_value": best_value,
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:95: "best_value": best_value,
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:102: f"val_acc={val_metrics['acc']:.4f} | val_f1={val_metrics['f1']:.4f} | "
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:110: f"val_acc={val_metrics['acc']:.4f} | val_f1={val_metrics['f1']:.4f} | "
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:118: "val_acc", "val_precision", "val_recall", "val_specificity", "val_f1", "val_auc",
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:120: "best_epoch", "best_value",
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:128: "val_acc", "val_precision", "val_recall", "val_specificity", "val_f1", "val_auc",
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:130: "best_epoch", "best_value",
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:161: old_save_predictions = '''    save_predictions(output_dir / "validation_predictions_selected_threshold.csv", val_labels, val_scores, val_meta, threshold=best_threshold)
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:165: save_predictions(output_dir / "train_predictions_selected_threshold.csv", train_labels, train_scores, train_meta, threshold=best_threshold)
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:166: save_predictions(output_dir / "validation_predictions_selected_threshold.csv", val_labels, val_scores, val_meta, threshold=best_threshold)
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:173: old_final_metrics = '''        "threshold_selection_metric": args.threshold_metric,
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:176: new_final_metrics = '''        "threshold_selection_metric": args.threshold_metric,
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:178: "train_metrics_selected_threshold": train_metrics_selected,
+D:\soyoung\cad_uvnet_pair\cad_pair_case_viewer_v1\cad_pair_case_viewer\utils.py:69: return float(metrics.get("selected_threshold_from_validation", 0.5))
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\visualize_existing_final_run.py:55: threshold = float(final_metrics["selected_threshold_from_validation"])
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\visualize_existing_final_run.py:92: writer.add_text("Run/Selected_Threshold", str(threshold), best_epoch)
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\visualize_existing_final_run.py:100: writer.add_scalar("Metrics/Validation_Accuracy_0p5", float(row["val_acc_05"]), epoch)
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\visualize_existing_final_run.py:106: writer.add_scalar("Final/Selected_Threshold", threshold, best_epoch)
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\visualize_existing_final_run.py:110: ("Train_Selected", "train_metrics_selected_threshold"),
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\visualize_existing_final_run.py:112: ("Validation_Selected", "validation_metrics_selected_threshold"),
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\visualize_existing_final_run.py:114: ("Test_Selected", "test_metrics_selected_threshold"),
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\utils\visualization.py:14: required = {"epoch", "train_loss", "val_loss", "train_acc", "val_acc_05", "val_f1_05", "val_auc"}
+D:\soyoung\cad_uvnet_pair\existing_final_run_visualization_v1\utils\visualization.py:29: axes[1].plot(history_df["epoch"], history_df["val_acc_05"], marker="o", label="Validation accuracy")
+D:\soyoung\cad_uvnet_pair\existing_final_training_dashboard_v2\create_training_dashboard.py:69: "val_acc_05",
+D:\soyoung\cad_uvnet_pair\existing_final_training_dashboard_v2\create_training_dashboard.py:99: ("val_acc_05", "Validation accuracy"),
+D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v2\review_final_prediction_cases_solid.py:54: return float(payload.get("selected_threshold_from_validation", 0.5))
+D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v3\review_final_prediction_cases_solid.py:59: return float(payload.get("selected_threshold_from_validation", 0.5))
+D:\soyoung\cad_uvnet_pair\final_prediction_case_review_solid_v4\review_final_prediction_cases_solid.py:61: return float(payload.get("selected_threshold_from_validation", 0.5))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:669: "patience",
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\evaluate_exhaustive_pair_selection.py:240: def load_selected_threshold(checkpoint_path: Path) -> float:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\evaluate_exhaustive_pair_selection.py:246: return float(metrics.get("selected_threshold_from_validation", 0.5))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\evaluate_exhaustive_pair_selection.py:373: threshold = load_selected_threshold(args.checkpoint)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\evaluate_exhaustive_pair_selection.py:414: "selected_threshold": threshold,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\evaluate_exhaustive_pair_selection.py:416: "classification_selected_threshold": classification_selected,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\preprocess_uvnet_paper_brep_graphs.py:448: torch.save(graph_data, out_path)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:621: best_metrics = compute_metrics(labels, scores, best_threshold)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:622: best_value = float(best_metrics[metric_name])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:627: if value > best_value + 1e-12:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:628: best_value = value
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:630: best_metrics = metrics
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:631: elif abs(value - best_value) <= 1e-12:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:634: best_metrics = metrics
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:636: return best_threshold, best_metrics
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:800: parser.add_argument("--patience", type=int, default=8)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:927: best_val_acc = -math.inf
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:928: best_val_auc = -math.inf
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:983: val_acc = float(val_metrics["acc"])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:992: "val_acc_05": val_acc,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1000: val_acc > best_val_acc + 1e-12
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1002: abs(val_acc - best_val_acc) <= 1e-12
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1003: and val_auc > best_val_auc + 1e-12
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1007: best_val_acc = val_acc
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1008: best_val_auc = val_auc
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1011: torch.save(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1015: "val_acc_05": val_acc,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1030: f"val_loss={val_loss:.6f} val_acc={val_acc:.4f} "
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1035: if args.patience > 0 and stale_epochs >= args.patience:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1068: selected_threshold, val_selected = select_threshold(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1074: train_selected = compute_metrics(train_labels, train_scores, selected_threshold)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1077: test_selected = compute_metrics(test_labels, test_scores, selected_threshold)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1085: selected_threshold,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1093: selected_threshold,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1101: selected_threshold,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1113: "train_metrics_selected_threshold": train_selected,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1118: "selected_threshold_from_validation": selected_threshold,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1119: "threshold_selection_metric": args.threshold_metric,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1122: "validation_metrics_selected_threshold": val_selected,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1125: "test_metrics_selected_threshold": test_selected,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:1139: print(f"Selected threshold      : {selected_threshold:.4f}")
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:23: #     --patience 8 \
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:578: best_metrics = compute_metrics(labels, scores, best_threshold)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:579: best_value = float(best_metrics[metric_name])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:584: if value > best_value + 1e-12:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:585: best_value = value
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:587: best_metrics = metrics
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:588: elif abs(value - best_value) <= 1e-12:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:591: best_metrics = metrics
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:593: return best_threshold, best_metrics
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:757: parser.add_argument("--patience", type=int, default=8)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:862: best_val_acc = -math.inf
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:863: best_val_auc = -math.inf
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:918: val_acc = float(val_metrics["acc"])
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:927: "val_acc_05": val_acc,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:935: val_acc > best_val_acc + 1e-12
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:937: abs(val_acc - best_val_acc) <= 1e-12
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:938: and val_auc > best_val_auc + 1e-12
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:942: best_val_acc = val_acc
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:943: best_val_auc = val_auc
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:946: torch.save(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:950: "val_acc_05": val_acc,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:965: f"val_loss={val_loss:.6f} val_acc={val_acc:.4f} "
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:970: if args.patience > 0 and stale_epochs >= args.patience:
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:1003: selected_threshold, val_selected = select_threshold(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:1009: train_selected = compute_metrics(train_labels, train_scores, selected_threshold)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:1012: test_selected = compute_metrics(test_labels, test_scores, selected_threshold)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:1020: selected_threshold,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:1028: selected_threshold,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:1036: selected_threshold,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:1045: "train_metrics_selected_threshold": train_selected,
+[INFO] Search result limit reached: 100
+
+====================================================================================================
+9. MLP AND PAIR FUSION
+====================================================================================================
+Classifier and pair-fusion source lines:
+D:\soyoung\cad_uvnet_pair\patch_add_exact_train_metrics.py:2: # Patch a UV-Net pair-classifier training script to record exact train metrics.
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:46: ["torch.abs", ".abs()"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:47: ["classifier"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:355: ["classifier"],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\build_final_uvnet_gnn_code_package.py:968: Tabular-only classifiers, rule-based rescue/veto logic, same-base forced-positive shortcuts,
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\evaluate_exhaustive_pair_selection.py:354: model = module.UVNetFeatureFusionGATv2PairClassifier(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:2: # 이 스크립트는 UV-Net 모델의 훈련을 위한 주요 실행 파일입니다. 이 스크립트는 그래프 데이터와 페어 JSON 파일을 로드하여 모델을 훈련하고 평가하는 전체 파이프라인을 구현합니다. 사용자는 --train_pairs, --val_pairs, --test_pairs 인자를 통해 각 데이터 분할에 대한 페어 JSON 파일을 지정해야 합니다. 또한 --graph_manifest_csv 인자를 통해 그래프 .pt 파일의 경로가 포함된 CSV 매니페스트를 제공해야 합니다. 스크립트는 GraphStore 클래스를 사용하여 그래프 데이터를 효율적으로 로드하고 캐싱하며, PairDataset과 TripletPairDataset 클래스를 사용하여 페어 데이터를 처리합니다. PureUVNetGATv2PairClassifier 모델은 페어 간의 관계를 학습하기 위해 GATv2Conv 레이어와 교차 주의 메커니즘을 활용합니다. 훈련 루프에서는 Binary Cross-Entropy Loss와 Triplet Loss를 모두 사용하여 모델을 최적화하며, 평가 단계에서는 AUC 및 기타 분류 지표를 계산하여 모델 성능을 측정합니다. 최종적으로 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공합니다.
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:376: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:399: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:438: self.face_fusion = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:439: nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:444: self.edge_fusion = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:445: nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:483: class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:514: self.classifier = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:515: nn.Linear(hidden_dim * 4, hidden_dim * 2),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:518: nn.Linear(hidden_dim * 2, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:521: nn.Linear(hidden_dim, 1),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:546: [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:549: logits.append(self.classifier(pair_h).squeeze(-1))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:668: scores = torch.sigmoid(logits)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:907: model = UVNetFeatureFusionGATv2PairClassifier(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\01_core_pipeline\train_uvnet_gatv2_type_fusion_full.py:968: predictions = (torch.sigmoid(logits.detach()) >= 0.5).float()
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:353: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:376: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:444: class PureUVNetGATv2PairClassifier(nn.Module):
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:471: self.classifier = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:472: nn.Linear(hidden_dim * 4, hidden_dim * 2),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:475: nn.Linear(hidden_dim * 2, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:478: nn.Linear(hidden_dim, 1),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:503: [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:506: logits.append(self.classifier(pair_h).squeeze(-1))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:625: scores = torch.sigmoid(logits)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:844: model = PureUVNetGATv2PairClassifier(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_pure_uvnet_gatv2_full.py:903: predictions = (torch.sigmoid(logits.detach()) >= 0.5).float()
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:1: # 이 스크립트는 UV-Net 모델의 훈련을 위한 주요 실행 파일입니다. 이 스크립트는 그래프 데이터와 페어 JSON 파일을 로드하여 모델을 훈련하고 평가하는 전체 파이프라인을 구현합니다. 사용자는 --train_pairs, --val_pairs, --test_pairs 인자를 통해 각 데이터 분할에 대한 페어 JSON 파일을 지정해야 합니다. 또한 --graph_manifest_csv 인자를 통해 그래프 .pt 파일의 경로가 포함된 CSV 매니페스트를 제공해야 합니다. 스크립트는 GraphStore 클래스를 사용하여 그래프 데이터를 효율적으로 로드하고 캐싱하며, PairDataset과 TripletPairDataset 클래스를 사용하여 페어 데이터를 처리합니다. PureUVNetGATv2PairClassifier 모델은 페어 간의 관계를 학습하기 위해 GATv2Conv 레이어와 교차 주의 메커니즘을 활용합니다. 훈련 루프에서는 Binary Cross-Entropy Loss와 Triplet Loss를 모두 사용하여 모델을 최적화하며, 평가 단계에서는 AUC 및 기타 분류 지표를 계산하여 모델 성능을 측정합니다. 최종적으로 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공합니다.
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:375: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:398: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:436: self.face_fusion = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:437: nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:472: class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:503: self.classifier = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:504: nn.Linear(hidden_dim * 4, hidden_dim * 2),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:507: nn.Linear(hidden_dim * 2, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:510: nn.Linear(hidden_dim, 1),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:535: [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:538: logits.append(self.classifier(pair_h).squeeze(-1))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:657: scores = torch.sigmoid(logits)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:896: model = UVNetFeatureFusionGATv2PairClassifier(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_no_edge_features_full.py:957: predictions = (torch.sigmoid(logits.detach()) >= 0.5).float()
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:2: # 이 스크립트는 UV-Net 모델의 훈련을 위한 주요 실행 파일입니다. 이 스크립트는 그래프 데이터와 페어 JSON 파일을 로드하여 모델을 훈련하고 평가하는 전체 파이프라인을 구현합니다. 사용자는 --train_pairs, --val_pairs, --test_pairs 인자를 통해 각 데이터 분할에 대한 페어 JSON 파일을 지정해야 합니다. 또한 --graph_manifest_csv 인자를 통해 그래프 .pt 파일의 경로가 포함된 CSV 매니페스트를 제공해야 합니다. 스크립트는 GraphStore 클래스를 사용하여 그래프 데이터를 효율적으로 로드하고 캐싱하며, PairDataset과 TripletPairDataset 클래스를 사용하여 페어 데이터를 처리합니다. PureUVNetGATv2PairClassifier 모델은 페어 간의 관계를 학습하기 위해 GATv2Conv 레이어와 교차 주의 메커니즘을 활용합니다. 훈련 루프에서는 Binary Cross-Entropy Loss와 Triplet Loss를 모두 사용하여 모델을 최적화하며, 평가 단계에서는 AUC 및 기타 분류 지표를 계산하여 모델 성능을 측정합니다. 최종적으로 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공합니다.
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:375: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:398: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:437: self.face_fusion = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:438: nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:443: self.edge_fusion = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:444: nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:482: class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:502: self.classifier = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:503: nn.Linear(hidden_dim * 4, hidden_dim * 2),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:506: nn.Linear(hidden_dim * 2, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:509: nn.Linear(hidden_dim, 1),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:527: [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:530: logits.append(self.classifier(pair_h).squeeze(-1))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:649: scores = torch.sigmoid(logits)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:888: model = UVNetFeatureFusionGATv2PairClassifier(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_gatv2_type_fusion_no_cross_full.py:949: predictions = (torch.sigmoid(logits.detach()) >= 0.5).float()
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:2: #이 스크립트는 UV-Net 모델의 훈련을 위한 주요 실행 파일입니다. 이 스크립트는 그래프 데이터와 페어 JSON 파일을 로드하여 모델을 훈련하고 평가하는 전체 파이프라인을 구현합니다. 사용자는 --train_pairs, --val_pairs, --test_pairs 인자를 통해 각 데이터 분할에 대한 페어 JSON 파일을 지정해야 합니다. 또한 --graph_manifest_csv 인자를 통해 그래프 .pt 파일의 경로가 포함된 CSV 매니페스트를 제공해야 합니다. 스크립트는 GraphStore 클래스를 사용하여 그래프 데이터를 효율적으로 로드하고 캐싱하며, PairDataset과 TripletPairDataset 클래스를 사용하여 페어 데이터를 처리합니다. PureUVNetGATv2PairClassifier 모델은 페어 간의 관계를 학습하기 위해 GATv2Conv 레이어와 교차 주의 메커니즘을 활용합니다. 훈련 루프에서는 Binary Cross-Entropy Loss와 Triplet Loss를 모두 사용하여 모델을 최적화하며, 평가 단계에서는 AUC 및 기타 분류 지표를 계산하여 모델 성능을 측정합니다. 최종적으로 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공합니다.
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:376: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:399: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:435: self.face_fusion = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:436: nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:448: class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:479: self.classifier = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:480: nn.Linear(hidden_dim * 4, hidden_dim * 2),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:483: nn.Linear(hidden_dim * 2, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:486: nn.Linear(hidden_dim, 1),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:511: [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:514: logits.append(self.classifier(pair_h).squeeze(-1))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:633: scores = torch.sigmoid(logits)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:872: model = UVNetFeatureFusionGATv2PairClassifier(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\02_ablation\train_uvnet_type_fusion_no_gatv2_full.py:933: predictions = (torch.sigmoid(logits.detach()) >= 0.5).float()
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:2: # 이 스크립트는 UV-Net 모델의 훈련을 위한 주요 실행 파일입니다. 이 스크립트는 그래프 데이터와 페어 JSON 파일을 로드하여 모델을 훈련하고 평가하는 전체 파이프라인을 구현합니다. 사용자는 --train_pairs, --val_pairs, --test_pairs 인자를 통해 각 데이터 분할에 대한 페어 JSON 파일을 지정해야 합니다. 또한 --graph_manifest_csv 인자를 통해 그래프 .pt 파일의 경로가 포함된 CSV 매니페스트를 제공해야 합니다. 스크립트는 GraphStore 클래스를 사용하여 그래프 데이터를 효율적으로 로드하고 캐싱하며, PairDataset과 TripletPairDataset 클래스를 사용하여 페어 데이터를 처리합니다. PureUVNetGATv2PairClassifier 모델은 페어 간의 관계를 학습하기 위해 GATv2Conv 레이어와 교차 주의 메커니즘을 활용합니다. 훈련 루프에서는 Binary Cross-Entropy Loss와 Triplet Loss를 모두 사용하여 모델을 최적화하며, 평가 단계에서는 AUC 및 기타 분류 지표를 계산하여 모델 성능을 측정합니다. 최종적으로 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공합니다.
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:10: # UV-Net 모델의 훈련을 위한 주요 실행 파일입니다. 이 스크립트는 그래프 데이터와 페어 JSON 파일을 로드하여 모델을 훈련하고 평가하는 전체 파이프라인을 구현합니다. 사용자는 --train_pairs, --val_pairs, --test_pairs 인자를 통해 각 데이터 분할에 대한 페어 JSON 파일을 지정해야 합니다. 또한 --graph_manifest_csv 인자를 통해 그래프 .pt 파일의 경로가 포함된 CSV 매니페스트를 제공해야 합니다. 스크립트는 GraphStore 클래스를 사용하여 그래프 데이터를 효율적으로 로드하고 캐싱하며, PairDataset과 TripletPairDataset 클래스를 사용하여 페어 데이터를 처리합니다. PureUVNetGATv2PairClassifier 모델은 페어 간의 관계를 학습하기 위해 GATv2Conv 레이어와 교차 주의 메커니즘을 활용합니다. 훈련 루프에서는 Binary Cross-Entropy Loss와 Triplet Loss를 모두 사용하여 모델을 최적화하며, 평가 단계에서는 AUC 및 기타 분류 지표를 계산하여 모델 성능을 측정합니다. 최종적으로 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공합니다.
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:486: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:509: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:577: class PureUVNetGATv2PairClassifier(nn.Module):
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:604: self.classifier = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:605: nn.Linear(hidden_dim * 4, hidden_dim * 2),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:608: nn.Linear(hidden_dim * 2, hidden_dim),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:611: nn.Linear(hidden_dim, 1),
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:656: [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:659: logits.append(self.classifier(pair_h).squeeze(-1))
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:781: scores = torch.sigmoid(logits)
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:1011: model = PureUVNetGATv2PairClassifier(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet.py:1110: predictions = (torch.sigmoid(logits.detach()) >= 0.5).float()
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet_post_cross.py:2: # 이 스크립트는 UV-Net 모델의 훈련을 위한 주요 실행 파일입니다. 이 스크립트는 그래프 데이터와 페어 JSON 파일을 로드하여 모델을 훈련하고 평가하는 전체 파이프라인을 구현합니다. 사용자는 --train_pairs, --val_pairs, --test_pairs 인자를 통해 각 데이터 분할에 대한 페어 JSON 파일을 지정해야 합니다. 또한 --graph_manifest_csv 인자를 통해 그래프 .pt 파일의 경로가 포함된 CSV 매니페스트를 제공해야 합니다. 스크립트는 GraphStore 클래스를 사용하여 그래프 데이터를 효율적으로 로드하고 캐싱하며, PairDataset과 TripletPairDataset 클래스를 사용하여 페어 데이터를 처리합니다. PureUVNetGATv2PairClassifier 모델은 페어 간의 관계를 학습하기 위해 GATv2Conv 레이어와 교차 주의 메커니즘을 활용합니다. 훈련 루프에서는 Binary Cross-Entropy Loss와 Triplet Loss를 모두 사용하여 모델을 최적화하며, 평가 단계에서는 AUC 및 기타 분류 지표를 계산하여 모델 성능을 측정합니다. 최종적으로 예측 결과를 CSV 파일로 저장하여 분석할 수 있도록 합니다. 이 스크립트는 UV-Net 모델의 훈련과 평가를 위한 완전한 솔루션을 제공합니다.
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet_post_cross.py:546: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet_post_cross.py:569: self.network = nn.Sequential(
+D:\soyoung\cad_uvnet_pair\final_uvnet_gnn_code_package_20260607\03_triplet_auxiliary\train_pure_uvnet_gatv2_triplet_post_cross.py:637: class PureUVNetGATv2PairClassifier(nn.Module):
+[INFO] Search result limit reached: 100
+
+====================================================================================================
+10. MANUAL DECISION
+====================================================================================================
+The thesis title cannot be verified from code. It must be decided from the actual prediction target.

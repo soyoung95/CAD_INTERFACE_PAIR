@@ -1,0 +1,193 @@
+====================================================================================================
+CLASS: FaceGridCNN
+LINES: 373-392
+====================================================================================================
+class FaceGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Conv2d(7, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv2d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout2d(dropout),
+            nn.AdaptiveAvgPool2d(1),
+        )
+
+    def forward(self, face_uv_grid: torch.Tensor) -> torch.Tensor:
+        x = face_uv_grid.permute(0, 3, 1, 2).contiguous()
+        return self.network(x).flatten(1)
+
+====================================================================================================
+CLASS: EdgeGridCNN
+LINES: 395-417
+====================================================================================================
+class EdgeGridCNN(nn.Module):
+    def __init__(self, hidden_dim: int, dropout: float) -> None:
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        self.network = nn.Sequential(
+            nn.Conv1d(6, 32, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 32),
+            nn.SiLU(),
+            nn.Conv1d(32, 64, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.SiLU(),
+            nn.Conv1d(64, hidden_dim, kernel_size=3, padding=1),
+            nn.GroupNorm(16, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.AdaptiveAvgPool1d(1),
+        )
+
+    def forward(self, edge_u_grid: torch.Tensor) -> torch.Tensor:
+        if edge_u_grid.shape[0] == 0:
+            return edge_u_grid.new_empty((0, self.hidden_dim))
+        x = edge_u_grid.permute(0, 2, 1).contiguous()
+        return self.network(x).flatten(1)
+
+====================================================================================================
+CLASS: UVNetFeatureFusionGATv2Encoder
+LINES: 420-480
+====================================================================================================
+class UVNetFeatureFusionGATv2Encoder(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % gat_heads != 0:
+            raise ValueError("hidden_dim must be divisible by gat_heads.")
+        if hidden_dim % 16 != 0:
+            raise ValueError("hidden_dim must be divisible by 16 for GroupNorm.")
+
+        self.face_cnn = FaceGridCNN(hidden_dim, dropout)
+        self.edge_cnn = EdgeGridCNN(hidden_dim, dropout)
+        self.face_fusion = nn.Sequential(
+            nn.Linear(hidden_dim + face_feature_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+        )
+        self.edge_fusion = nn.Sequential(
+            nn.Linear(hidden_dim + edge_feature_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+        )
+        self.gat_layers = nn.ModuleList(
+            [
+                GATv2Conv(
+                    in_channels=hidden_dim,
+                    out_channels=hidden_dim // gat_heads,
+                    heads=gat_heads,
+                    concat=True,
+                    edge_dim=hidden_dim,
+                    dropout=dropout,
+                    add_self_loops=True,
+                    fill_value="mean",
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_layers = nn.ModuleList(
+            [nn.LayerNorm(hidden_dim) for _ in range(num_layers)]
+        )
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, data: Batch) -> torch.Tensor:
+        face_cnn_h = self.face_cnn(data.face_uv_grid)
+        edge_cnn_h = self.edge_cnn(data.edge_u_grid)
+        node_h = self.face_fusion(torch.cat([face_cnn_h, data.x], dim=-1))
+        edge_h = self.edge_fusion(torch.cat([edge_cnn_h, data.edge_attr], dim=-1))
+
+        for gat, norm in zip(self.gat_layers, self.norm_layers):
+            updated = gat(node_h, data.edge_index, edge_attr=edge_h)
+            node_h = norm(node_h + self.dropout(F.silu(updated)))
+
+        return node_h
+
+====================================================================================================
+CLASS: UVNetFeatureFusionGATv2PairClassifier
+LINES: 483-551
+====================================================================================================
+class UVNetFeatureFusionGATv2PairClassifier(nn.Module):
+    def __init__(
+        self,
+        hidden_dim: int,
+        num_layers: int,
+        gat_heads: int,
+        cross_heads: int,
+        dropout: float,
+        face_feature_dim: int,
+        edge_feature_dim: int,
+    ) -> None:
+        super().__init__()
+        if hidden_dim % cross_heads != 0:
+            raise ValueError("hidden_dim must be divisible by cross_heads.")
+
+        self.encoder = UVNetFeatureFusionGATv2Encoder(
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            gat_heads=gat_heads,
+            dropout=dropout,
+            face_feature_dim=face_feature_dim,
+            edge_feature_dim=edge_feature_dim,
+        )
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=cross_heads,
+            dropout=dropout,
+            batch_first=True,
+        )
+        self.cross_norm_a = nn.LayerNorm(hidden_dim)
+        self.cross_norm_b = nn.LayerNorm(hidden_dim)
+        self.classifier = nn.Sequential(
+            nn.Linear(hidden_dim * 4, hidden_dim * 2),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+
+    def forward(self, batch_a: Batch, batch_b: Batch) -> torch.Tensor:
+        nodes_a = self.encoder(batch_a)
+        nodes_b = self.encoder(batch_b)
+        logits: list[torch.Tensor] = []
+
+        for pair_index in range(batch_a.num_graphs):
+            start_a = int(batch_a.ptr[pair_index].item())
+            end_a = int(batch_a.ptr[pair_index + 1].item())
+            start_b = int(batch_b.ptr[pair_index].item())
+            end_b = int(batch_b.ptr[pair_index + 1].item())
+
+            seq_a = nodes_a[start_a:end_a].unsqueeze(0)
+            seq_b = nodes_b[start_b:end_b].unsqueeze(0)
+
+            cross_a, _ = self.cross_attention(seq_a, seq_b, seq_b, need_weights=False)
+            cross_b, _ = self.cross_attention(seq_b, seq_a, seq_a, need_weights=False)
+            seq_a = self.cross_norm_a(seq_a + cross_a)
+            seq_b = self.cross_norm_b(seq_b + cross_b)
+
+            z_a = seq_a.mean(dim=1).squeeze(0)
+            z_b = seq_b.mean(dim=1).squeeze(0)
+            pair_h = torch.cat(
+                [z_a, z_b, torch.abs(z_a - z_b), z_a * z_b],
+                dim=-1,
+            )
+            logits.append(self.classifier(pair_h).squeeze(-1))
+
+        return torch.stack(logits)
+

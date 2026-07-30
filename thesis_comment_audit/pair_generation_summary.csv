@@ -1,0 +1,4 @@
+﻿split,path,records,unique_pairs,positive,negative,assemblies,bodies,missing_assembly_rows,missing_body_rows,duplicate_pairs,reversed_duplicates,full_nC2_assemblies,median_pair_coverage,mean_pair_coverage
+train,D:\soyoung\cad_uvnet_pair\outputs\pair_index_same_assembly_only\train_pairs.json,23715,23715,13950,9765,2120,18145,0,0,0,0,574,0.3333333333333333,0.4970045740052812
+validation,D:\soyoung\cad_uvnet_pair\outputs\pair_index_same_assembly_only\validation_pairs.json,3622,3622,1811,1811,265,2331,0,0,0,0,65,0.3333333333333333,0.49161785512978173
+test,D:\soyoung\cad_uvnet_pair\outputs\pair_index_same_assembly_only\test_pairs.json,3296,3296,1648,1648,265,2188,0,0,0,0,77,0.4,0.5325747000338102

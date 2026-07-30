@@ -1,0 +1,22 @@
+{
+  "source": "D:\\soyoung\\cad_uvnet_pair\\outputs\\uvnet_gatv2_type_fusion_full_v2",
+  "destination": "D:\\soyoung\\CAD_INTERFACE_PAIR\\portable_baseline_60_82_safe_package\\outputs_reference\\uvnet_gatv2_type_fusion_full_v2",
+  "copied": [
+    "best_model.pt",
+    "final_metrics.json",
+    "ppt_training_loss.png",
+    "ppt_training_metrics.png",
+    "test_predictions.csv",
+    "test_resolution_summary.json",
+    "train_predictions.csv",
+    "train_resolution_summary.json",
+    "training_history.csv",
+    "validation_predictions.csv",
+    "validation_resolution_summary.json"
+  ],
+  "missing_essential": [
+    "history.csv",
+    "args.json",
+    "config.json"
+  ]
+}
